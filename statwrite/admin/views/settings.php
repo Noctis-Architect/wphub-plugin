@@ -40,7 +40,7 @@ $month_label = static function ( $months ) {
 	return 0 === $months ? __( 'Keep forever', 'statwrite' ) : sprintf( _n( '%s month', '%s months', $months, 'statwrite' ), number_format_i18n( $months ) );
 };
 ?>
-<div class="wrap wphs" dir="<?php echo is_rtl() ? 'rtl' : 'ltr'; ?>">
+<div class="wrap wphs" dir="<?php echo esc_attr( is_rtl() ? 'rtl' : 'ltr' ); ?>">
 	<hr class="wp-header-end">
 	<header class="wphs-hero">
 		<div class="wphs-hero-brand">
@@ -66,7 +66,7 @@ $month_label = static function ( $months ) {
 	<?php endif; ?>
 
 	<?php if ( $cloud_notice ) : ?>
-		<div class="wphs-notice<?php echo 'success' === $cloud_notice['type'] ? ' is-success' : ' is-error'; ?>"><?php echo esc_html( $cloud_notice['message'] ); ?></div>
+		<div class="wphs-notice<?php echo esc_attr( 'success' === $cloud_notice['type'] ? ' is-success' : ' is-error' ); ?>"><?php echo esc_html( $cloud_notice['message'] ); ?></div>
 	<?php endif; ?>
 
 	<?php if ( 'cloud' === $mode && '' === $token ) : ?>
@@ -224,7 +224,7 @@ $month_label = static function ( $months ) {
 			<div class="wphs-status-grid">
 				<div class="wphs-status-item">
 					<div class="wphs-status-label"><?php esc_html_e( 'Scheduled processing', 'statwrite' ); ?></div>
-					<div class="wphs-status-value <?php echo $next ? 'is-ok' : 'is-warn'; ?>">
+					<div class="wphs-status-value <?php echo esc_attr( $next ? 'is-ok' : 'is-warn' ); ?>">
 						<?php echo $next ? esc_html__( 'Active — ', 'statwrite' ) . esc_html( $next_txt ) : esc_html__( 'Disabled', 'statwrite' ); ?>
 					</div>
 				</div>
@@ -238,7 +238,7 @@ $month_label = static function ( $months ) {
 				</div>
 				<div class="wphs-status-item">
 					<div class="wphs-status-label"><?php esc_html_e( 'Queue directory', 'statwrite' ); ?></div>
-					<div class="wphs-status-value <?php echo $dir_ok ? 'is-ok' : 'is-warn'; ?>"><?php echo $dir_ok ? esc_html__( 'Writable', 'statwrite' ) : esc_html__( 'Not writable', 'statwrite' ); ?></div>
+					<div class="wphs-status-value <?php echo esc_attr( $dir_ok ? 'is-ok' : 'is-warn' ); ?>"><?php echo $dir_ok ? esc_html__( 'Writable', 'statwrite' ) : esc_html__( 'Not writable', 'statwrite' ); ?></div>
 				</div>
 			</div>
 
@@ -258,11 +258,11 @@ $month_label = static function ( $months ) {
 				</div>
 				<div class="wphs-status-item">
 					<div class="wphs-status-label"><?php esc_html_e( 'Last successful sync', 'statwrite' ); ?></div>
-					<div class="wphs-status-value <?php echo $cloud['last_success'] > 0 ? 'is-ok' : ''; ?>"><?php echo esc_html( $cloud_last_success ); ?></div>
+					<div class="wphs-status-value <?php echo esc_attr( $cloud['last_success'] > 0 ? 'is-ok' : '' ); ?>"><?php echo esc_html( $cloud_last_success ); ?></div>
 				</div>
 				<div class="wphs-status-item">
 					<div class="wphs-status-label"><?php esc_html_e( 'Last error', 'statwrite' ); ?></div>
-					<div class="wphs-status-value <?php echo '' !== $cloud['last_error'] ? 'is-warn' : ''; ?>"><?php echo '' !== $cloud['last_error'] ? esc_html( $cloud['last_error'] ) : '—'; ?></div>
+					<div class="wphs-status-value <?php echo esc_attr( '' !== $cloud['last_error'] ? 'is-warn' : '' ); ?>"><?php echo '' !== $cloud['last_error'] ? esc_html( $cloud['last_error'] ) : '—'; ?></div>
 				</div>
 				<div class="wphs-status-item">
 					<div class="wphs-status-label"><?php esc_html_e( 'Next attempt / schedule', 'statwrite' ); ?></div>
@@ -270,7 +270,7 @@ $month_label = static function ( $months ) {
 				</div>
 				<div class="wphs-status-item">
 					<div class="wphs-status-label"><?php esc_html_e( 'Queue directory', 'statwrite' ); ?></div>
-					<div class="wphs-status-value <?php echo $dir_ok ? 'is-ok' : 'is-warn'; ?>"><?php echo $dir_ok ? esc_html__( 'Writable', 'statwrite' ) : esc_html__( 'Not writable', 'statwrite' ); ?></div>
+					<div class="wphs-status-value <?php echo esc_attr( $dir_ok ? 'is-ok' : 'is-warn' ); ?>"><?php echo $dir_ok ? esc_html__( 'Writable', 'statwrite' ) : esc_html__( 'Not writable', 'statwrite' ); ?></div>
 				</div>
 			</div>
 

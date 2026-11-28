@@ -1,7 +1,7 @@
 === Statwrite – Analytics, AI Writer & Console Connector ===
 Contributors: mrnoctis
 Tags: analytics, ai writer, seo, privacy, cookieless
-Requires at least: 6.0
+Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
 Stable tag: 0.5.0
@@ -203,6 +203,10 @@ The admin interface uses the Vazirmatn font, licensed under the SIL Open Font Li
 * Rejected console requests are logged at most once a minute; media of unpublished posts is not shared with the console.
 * The stored AI provider key is only ever sent to the saved provider address.
 * WooCommerce products can be used as internal link targets.
+* Requires WordPress 6.2 or later: every database query uses prepared statements, including table names.
+* All request data is sanitized when it is read, and all output is escaped.
+* The admin menu now sits just above Appearance.
+* Saving settings no longer removes a connected site key.
 
 = 0.4.2 =
 * Source credit text updated in both the HTML comment and the generator meta tag.

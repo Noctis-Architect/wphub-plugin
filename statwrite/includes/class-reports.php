@@ -71,18 +71,22 @@ final class WPHS_Reports {
 		}
 	}
 
-	private static function grade_filter( $mode, $column = 'grade' ) {
-		if ( 'all' === self::valid_mode( $mode ) ) {
-			return '';
+	/**
+	 * Values for the grade filter used in report queries:
+	 * "AND ( %d = 1 OR grade IN (%s,%s,%s,%s,%s) )". The first value is 1 when every
+	 * grade is shown; the next five are the grades to keep (repeated to fill the list).
+	 *
+	 * @param string $mode Report mode.
+	 * @return array
+	 */
+	private static function grade_args( $mode ) {
+		$grades = self::grades( $mode );
+
+		while ( count( $grades ) < 5 ) {
+			$grades[] = end( $grades );
 		}
 
-		$values = array();
-
-		foreach ( self::grades( $mode ) as $grade ) {
-			$values[] = "'" . $grade . "'";
-		}
-
-		return ' AND ' . $column . ' IN (' . implode( ',', $values ) . ')';
+		return array_merge( array( 'all' === self::valid_mode( $mode ) ? 1 : 0 ), array_slice( $grades, 0, 5 ) );
 	}
 
 	public static function start_date( $days ) {
@@ -153,17 +157,30 @@ final class WPHS_Reports {
 
 		$all   = 'all' === self::valid_mode( $mode );
 		$table = WPHS_Schema::table( $all ? 'totals' : 'totals_grade' );
-		$where = $all ? '' : self::grade_filter( $mode );
+		$grade = self::grade_args( $mode );
 
 		$end   = wp_date( 'Y-m-d', strtotime( $start . ' -1 day' ) );
 		$begin = wp_date( 'Y-m-d', strtotime( $end . ' -' . max( 0, $days - 1 ) . ' days' ) );
 
 		$row = $wpdb->get_row(
-			$wpdb->prepare(
-				"SELECT COALESCE(SUM(pageviews),0) AS pv, COALESCE(SUM(visitors),0) AS uv, COALESCE(SUM(sessions),0) AS sessions, COALESCE(SUM(bounces),0) AS bounces, COALESCE(SUM(engaged),0) AS engaged FROM {$table} WHERE day BETWEEN %s AND %s{$where}",
-				$begin,
-				$end
-			),
+			$all
+				? $wpdb->prepare(
+					"SELECT COALESCE(SUM(pageviews),0) AS pv, COALESCE(SUM(visitors),0) AS uv, COALESCE(SUM(sessions),0) AS sessions, COALESCE(SUM(bounces),0) AS bounces, COALESCE(SUM(engaged),0) AS engaged FROM %i WHERE day BETWEEN %s AND %s",
+					$table,
+					$begin,
+					$end
+				)
+				: $wpdb->prepare(
+					"SELECT COALESCE(SUM(pageviews),0) AS pv, COALESCE(SUM(visitors),0) AS uv, COALESCE(SUM(sessions),0) AS sessions, COALESCE(SUM(bounces),0) AS bounces, COALESCE(SUM(engaged),0) AS engaged FROM %i WHERE day BETWEEN %s AND %s AND grade IN (%s,%s,%s,%s,%s)",
+					$table,
+					$begin,
+					$end,
+					$grade[1],
+					$grade[2],
+					$grade[3],
+					$grade[4],
+					$grade[5]
+				),
 			ARRAY_A
 		);
 
@@ -189,13 +206,25 @@ final class WPHS_Reports {
 
 		$all   = 'all' === self::valid_mode( $mode );
 		$table = WPHS_Schema::table( $all ? 'totals' : 'totals_grade' );
-		$where = $all ? '' : self::grade_filter( $mode );
+		$grade = self::grade_args( $mode );
 
 		$row = $wpdb->get_row(
-			$wpdb->prepare(
-				"SELECT COALESCE(SUM(pageviews),0) AS pv, COALESCE(SUM(visitors),0) AS uv, COALESCE(SUM(sessions),0) AS sessions, COALESCE(SUM(bounces),0) AS bounces, COALESCE(SUM(engaged),0) AS engaged FROM {$table} WHERE day >= %s{$where}",
-				$start
-			),
+			$all
+				? $wpdb->prepare(
+					"SELECT COALESCE(SUM(pageviews),0) AS pv, COALESCE(SUM(visitors),0) AS uv, COALESCE(SUM(sessions),0) AS sessions, COALESCE(SUM(bounces),0) AS bounces, COALESCE(SUM(engaged),0) AS engaged FROM %i WHERE day >= %s",
+					$table,
+					$start
+				)
+				: $wpdb->prepare(
+					"SELECT COALESCE(SUM(pageviews),0) AS pv, COALESCE(SUM(visitors),0) AS uv, COALESCE(SUM(sessions),0) AS sessions, COALESCE(SUM(bounces),0) AS bounces, COALESCE(SUM(engaged),0) AS engaged FROM %i WHERE day >= %s AND grade IN (%s,%s,%s,%s,%s)",
+					$table,
+					$start,
+					$grade[1],
+					$grade[2],
+					$grade[3],
+					$grade[4],
+					$grade[5]
+				),
 			ARRAY_A
 		);
 
@@ -212,10 +241,22 @@ final class WPHS_Reports {
 		if ( $start >= $detail ) {
 			$seen_day = WPHS_Schema::table( $all ? 'seen_day' : 'seen_day_grade' );
 			$unique   = (int) $wpdb->get_var(
-				$wpdb->prepare(
-					"SELECT COUNT(DISTINCT visitor_hash) FROM {$seen_day} WHERE day >= %s{$where}",
-					$start
-				)
+				$all
+					? $wpdb->prepare(
+						"SELECT COUNT(DISTINCT visitor_hash) FROM %i WHERE day >= %s",
+						$seen_day,
+						$start
+					)
+					: $wpdb->prepare(
+						"SELECT COUNT(DISTINCT visitor_hash) FROM %i WHERE day >= %s AND grade IN (%s,%s,%s,%s,%s)",
+						$seen_day,
+						$start,
+						$grade[1],
+						$grade[2],
+						$grade[3],
+						$grade[4],
+						$grade[5]
+					)
 			);
 
 			$out['visitors']    = $unique;
@@ -231,13 +272,25 @@ final class WPHS_Reports {
 
 		$all   = 'all' === self::valid_mode( $mode );
 		$table = WPHS_Schema::table( $all ? 'totals' : 'totals_grade' );
-		$where = $all ? '' : self::grade_filter( $mode );
+		$grade = self::grade_args( $mode );
 
 		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT day,SUM(pageviews) AS pageviews,SUM(visitors) AS visitors,SUM(sessions) AS sessions,SUM(engaged) AS engaged,SUM(bounces) AS bounces FROM {$table} WHERE day >= %s{$where} GROUP BY day ORDER BY day ASC",
-				$start
-			),
+			$all
+				? $wpdb->prepare(
+					"SELECT day,SUM(pageviews) AS pageviews,SUM(visitors) AS visitors,SUM(sessions) AS sessions,SUM(engaged) AS engaged,SUM(bounces) AS bounces FROM %i WHERE day >= %s GROUP BY day ORDER BY day ASC",
+					$table,
+					$start
+				)
+				: $wpdb->prepare(
+					"SELECT day,SUM(pageviews) AS pageviews,SUM(visitors) AS visitors,SUM(sessions) AS sessions,SUM(engaged) AS engaged,SUM(bounces) AS bounces FROM %i WHERE day >= %s AND grade IN (%s,%s,%s,%s,%s) GROUP BY day ORDER BY day ASC",
+					$table,
+					$start,
+					$grade[1],
+					$grade[2],
+					$grade[3],
+					$grade[4],
+					$grade[5]
+				),
 			ARRAY_A
 		);
 
@@ -271,12 +324,21 @@ final class WPHS_Reports {
 		$daily = WPHS_Schema::table( 'daily' );
 		$dims  = WPHS_Schema::table( 'dims' );
 		$pages = WPHS_Schema::table( 'pages' );
-		$where = self::grade_filter( $mode, 'dm.grade' );
+		$grade = self::grade_args( $mode );
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT p.id AS page_id,p.path,p.title,SUM(d.pageviews) AS pv,SUM(d.engaged) AS engaged FROM {$daily} d INNER JOIN {$dims} dm ON dm.id=d.dim_id INNER JOIN {$pages} p ON p.id=dm.page_id WHERE d.day >= %s{$where} GROUP BY dm.page_id,p.id,p.path,p.title ORDER BY pv DESC LIMIT %d",
+				"SELECT p.id AS page_id,p.path,p.title,SUM(d.pageviews) AS pv,SUM(d.engaged) AS engaged FROM %i d INNER JOIN %i dm ON dm.id=d.dim_id INNER JOIN %i p ON p.id=dm.page_id WHERE d.day >= %s AND ( %d = 1 OR dm.grade IN (%s,%s,%s,%s,%s) ) GROUP BY dm.page_id,p.id,p.path,p.title ORDER BY pv DESC LIMIT %d",
+				$daily,
+				$dims,
+				$pages,
 				$from,
+				$grade[0],
+				$grade[1],
+				$grade[2],
+				$grade[3],
+				$grade[4],
+				$grade[5],
 				$limit
 			),
 			ARRAY_A
@@ -301,12 +363,20 @@ final class WPHS_Reports {
 
 		$daily = WPHS_Schema::table( 'daily' );
 		$dims  = WPHS_Schema::table( 'dims' );
-		$where = self::grade_filter( $mode, 'dm.grade' );
+		$grade = self::grade_args( $mode );
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT dm.referrer_host AS host,dm.channel AS channel,SUM(d.pageviews) AS pv FROM {$daily} d INNER JOIN {$dims} dm ON dm.id=d.dim_id WHERE d.day >= %s AND dm.channel <> 'internal'{$where} GROUP BY dm.referrer_host,dm.channel ORDER BY pv DESC LIMIT %d",
+				"SELECT dm.referrer_host AS host,dm.channel AS channel,SUM(d.pageviews) AS pv FROM %i d INNER JOIN %i dm ON dm.id=d.dim_id WHERE d.day >= %s AND dm.channel <> 'internal' AND ( %d = 1 OR dm.grade IN (%s,%s,%s,%s,%s) ) GROUP BY dm.referrer_host,dm.channel ORDER BY pv DESC LIMIT %d",
+				$daily,
+				$dims,
 				$from,
+				$grade[0],
+				$grade[1],
+				$grade[2],
+				$grade[3],
+				$grade[4],
+				$grade[5],
 				$limit
 			),
 			ARRAY_A
@@ -328,12 +398,20 @@ final class WPHS_Reports {
 
 		$daily = WPHS_Schema::table( 'daily' );
 		$dims  = WPHS_Schema::table( 'dims' );
-		$where = self::grade_filter( $mode, 'dm.grade' );
+		$grade = self::grade_args( $mode );
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT dm.device AS device,SUM(d.pageviews) AS pv FROM {$daily} d INNER JOIN {$dims} dm ON dm.id=d.dim_id WHERE d.day >= %s{$where} GROUP BY dm.device ORDER BY pv DESC",
-				$from
+				"SELECT dm.device AS device,SUM(d.pageviews) AS pv FROM %i d INNER JOIN %i dm ON dm.id=d.dim_id WHERE d.day >= %s AND ( %d = 1 OR dm.grade IN (%s,%s,%s,%s,%s) ) GROUP BY dm.device ORDER BY pv DESC",
+				$daily,
+				$dims,
+				$from,
+				$grade[0],
+				$grade[1],
+				$grade[2],
+				$grade[3],
+				$grade[4],
+				$grade[5]
 			),
 			ARRAY_A
 		);
@@ -353,12 +431,20 @@ final class WPHS_Reports {
 
 		$seen  = WPHS_Schema::table( 'seen' );
 		$dims  = WPHS_Schema::table( 'dims' );
-		$where = self::grade_filter( $mode, 'dm.grade' );
+		$grade = self::grade_args( $mode );
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT dm.page_id AS page_id,COUNT(DISTINCT s.visitor_hash) AS uv FROM {$seen} s INNER JOIN {$dims} dm ON dm.id=s.dim_id WHERE s.day >= %s{$where} GROUP BY dm.page_id",
-				$from
+				"SELECT dm.page_id AS page_id,COUNT(DISTINCT s.visitor_hash) AS uv FROM %i s INNER JOIN %i dm ON dm.id=s.dim_id WHERE s.day >= %s AND ( %d = 1 OR dm.grade IN (%s,%s,%s,%s,%s) ) GROUP BY dm.page_id",
+				$seen,
+				$dims,
+				$from,
+				$grade[0],
+				$grade[1],
+				$grade[2],
+				$grade[3],
+				$grade[4],
+				$grade[5]
 			),
 			ARRAY_A
 		);
@@ -377,12 +463,20 @@ final class WPHS_Reports {
 
 		$seen  = WPHS_Schema::table( 'seen' );
 		$dims  = WPHS_Schema::table( 'dims' );
-		$where = self::grade_filter( $mode, 'dm.grade' );
+		$grade = self::grade_args( $mode );
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT dm.referrer_host AS host,dm.channel AS channel,COUNT(DISTINCT s.visitor_hash) AS uv FROM {$seen} s INNER JOIN {$dims} dm ON dm.id=s.dim_id WHERE s.day >= %s AND dm.channel <> 'internal'{$where} GROUP BY dm.referrer_host,dm.channel",
-				$from
+				"SELECT dm.referrer_host AS host,dm.channel AS channel,COUNT(DISTINCT s.visitor_hash) AS uv FROM %i s INNER JOIN %i dm ON dm.id=s.dim_id WHERE s.day >= %s AND dm.channel <> 'internal' AND ( %d = 1 OR dm.grade IN (%s,%s,%s,%s,%s) ) GROUP BY dm.referrer_host,dm.channel",
+				$seen,
+				$dims,
+				$from,
+				$grade[0],
+				$grade[1],
+				$grade[2],
+				$grade[3],
+				$grade[4],
+				$grade[5]
 			),
 			ARRAY_A
 		);
@@ -401,12 +495,20 @@ final class WPHS_Reports {
 
 		$seen  = WPHS_Schema::table( 'seen' );
 		$dims  = WPHS_Schema::table( 'dims' );
-		$where = self::grade_filter( $mode, 'dm.grade' );
+		$grade = self::grade_args( $mode );
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT dm.device AS device,COUNT(DISTINCT s.visitor_hash) AS uv FROM {$seen} s INNER JOIN {$dims} dm ON dm.id=s.dim_id WHERE s.day >= %s{$where} GROUP BY dm.device",
-				$from
+				"SELECT dm.device AS device,COUNT(DISTINCT s.visitor_hash) AS uv FROM %i s INNER JOIN %i dm ON dm.id=s.dim_id WHERE s.day >= %s AND ( %d = 1 OR dm.grade IN (%s,%s,%s,%s,%s) ) GROUP BY dm.device",
+				$seen,
+				$dims,
+				$from,
+				$grade[0],
+				$grade[1],
+				$grade[2],
+				$grade[3],
+				$grade[4],
+				$grade[5]
 			),
 			ARRAY_A
 		);
@@ -425,12 +527,20 @@ final class WPHS_Reports {
 
 		$table = WPHS_Schema::table( 'events' );
 		$dims  = WPHS_Schema::table( 'dims' );
-		$where = self::grade_filter( $mode, 'dm.grade' );
+		$grade = self::grade_args( $mode );
 
 		return $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT e.event,SUM(e.count) AS total FROM {$table} e INNER JOIN {$dims} dm ON dm.id=e.dim_id WHERE e.day >= %s{$where} GROUP BY e.event ORDER BY total DESC LIMIT %d",
+				"SELECT e.event,SUM(e.count) AS total FROM %i e INNER JOIN %i dm ON dm.id=e.dim_id WHERE e.day >= %s AND ( %d = 1 OR dm.grade IN (%s,%s,%s,%s,%s) ) GROUP BY e.event ORDER BY total DESC LIMIT %d",
+				$table,
+				$dims,
 				$from,
+				$grade[0],
+				$grade[1],
+				$grade[2],
+				$grade[3],
+				$grade[4],
+				$grade[5],
 				$limit
 			),
 			ARRAY_A
@@ -444,7 +554,8 @@ final class WPHS_Reports {
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT grade,SUM(pageviews) AS pv,SUM(visitors) AS uv,SUM(sessions) AS sessions,SUM(engaged) AS engaged FROM {$table} WHERE day >= %s AND day <= %s GROUP BY grade",
+				"SELECT grade,SUM(pageviews) AS pv,SUM(visitors) AS uv,SUM(sessions) AS sessions,SUM(engaged) AS engaged FROM %i WHERE day >= %s AND day <= %s GROUP BY grade",
+				$table,
 				$start,
 				$today
 			),
@@ -505,8 +616,8 @@ final class WPHS_Reports {
 		$totals       = WPHS_Schema::table( 'totals' );
 		$totals_grade = WPHS_Schema::table( 'totals_grade' );
 
-		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$totals}" ) > 0
-			|| (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$totals_grade}" ) > 0;
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i", $totals ) ) > 0
+			|| (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i", $totals_grade ) ) > 0;
 	}
 
 	public static function int( $value ) {

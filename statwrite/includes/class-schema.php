@@ -188,17 +188,17 @@ final class WPHS_Schema {
 		$seen_day     = self::table( 'seen_day' );
 		$seen_grade   = self::table( 'seen_day_grade' );
 
-		if ( 0 === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$totals_grade}" ) ) {
+		if ( 0 === (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i", $totals_grade ) ) ) {
 			$wpdb->query(
-				"INSERT IGNORE INTO {$totals_grade} (day,grade,pageviews,visitors,sessions,bounces,engaged)
-				SELECT day,'' AS grade,pageviews,visitors,sessions,bounces,engaged FROM {$totals}"
+				$wpdb->prepare( "INSERT IGNORE INTO %i (day,grade,pageviews,visitors,sessions,bounces,engaged)
+				SELECT day,'' AS grade,pageviews,visitors,sessions,bounces,engaged FROM %i", $totals_grade, $totals )
 			);
 		}
 
-		if ( 0 === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$seen_grade}" ) ) {
+		if ( 0 === (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i", $seen_grade ) ) ) {
 			$wpdb->query(
-				"INSERT IGNORE INTO {$seen_grade} (day,grade,visitor_hash)
-				SELECT day,'' AS grade,visitor_hash FROM {$seen_day}"
+				$wpdb->prepare( "INSERT IGNORE INTO %i (day,grade,visitor_hash)
+				SELECT day,'' AS grade,visitor_hash FROM %i", $seen_grade, $seen_day )
 			);
 		}
 	}

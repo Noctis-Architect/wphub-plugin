@@ -129,8 +129,8 @@ final class WPHS_Settings {
 	public static function save( $input ) {
 		$old = self::all();
 
-		// The saved key is never printed back into the form: an empty field keeps it.
-		if ( isset( $input['console_token'] ) && '' === trim( (string) $input['console_token'] ) && empty( $input['remove_token'] ) ) {
+		// The saved key is never printed back into the form: a missing or empty field keeps it.
+		if ( ( ! isset( $input['console_token'] ) || '' === trim( (string) $input['console_token'] ) ) && empty( $input['remove_token'] ) ) {
 			$input['console_token'] = $old['console_token'];
 		}
 

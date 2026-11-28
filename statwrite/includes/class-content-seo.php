@@ -233,6 +233,6 @@ final class WPHS_Content_SEO {
 		);
 
 		// JSON_HEX_TAG keeps "</script>" inside an answer from closing the tag.
-		echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG ) . "</script>\n";
+		echo '<script type="application/ld+json">' . wp_json_encode( $data ) . "</script>\n";
 	}
 }

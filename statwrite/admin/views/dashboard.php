@@ -73,14 +73,21 @@ $icons = array(
 
 $trend = static function ( $change ) {
 	if ( null === $change ) {
-		return '<span class="wphs-trend is-flat">—</span>';
+		echo '<span class="wphs-trend is-flat">—</span>';
+		return;
 	}
 
 	$class = $change > 0 ? 'is-up' : ( $change < 0 ? 'is-down' : 'is-flat' );
 	$sign  = $change > 0 ? '+' : '';
 
-	return '<span class="wphs-trend ' . $class . '">' . $sign . number_format_i18n( $change, 0 ) . '%</span>';
+	echo '<span class="wphs-trend ' . esc_attr( $class ) . '">' . esc_html( $sign . number_format_i18n( $change, 0 ) . '%' ) . '</span>';
 };
+
+$svg_allowed = array(
+	'svg'      => array( 'viewbox' => true, 'fill' => true, 'stroke' => true, 'stroke-width' => true, 'stroke-linecap' => true, 'stroke-linejoin' => true ),
+	'path'     => array( 'd' => true ),
+	'circle'   => array( 'cx' => true, 'cy' => true, 'r' => true ),
+);
 
 $prev_avg_text    = $prev['sessions'] > 0 ? WPHS_Reports::duration( $data['prev_avg_engaged'] ) : '—';
 $prev_bounce_text = $prev['sessions'] > 0 ? number_format_i18n( $data['prev_bounce_rate'], 0 ) . '%' : '—';
@@ -168,7 +175,7 @@ $channel_classes = array(
 	'campaign' => 'is-campaign',
 );
 ?>
-<div class="wrap wphs" dir="<?php echo is_rtl() ? 'rtl' : 'ltr'; ?>">
+<div class="wrap wphs" dir="<?php echo esc_attr( is_rtl() ? 'rtl' : 'ltr' ); ?>">
 	<hr class="wp-header-end">
 	<header class="wphs-hero">
 		<div class="wphs-hero-brand">
@@ -179,7 +186,7 @@ $channel_classes = array(
 			</div>
 		</div>
 		<div class="wphs-hero-side">
-			<span class="wphs-live<?php echo $next ? ' is-on' : ''; ?>"><i></i><?php echo $next ? esc_html__( 'Automatic processing active', 'statwrite' ) : esc_html__( 'Automatic processing disabled', 'statwrite' ); ?></span>
+			<span class="wphs-live<?php echo esc_attr( $next ? ' is-on' : '' ); ?>"><i></i><?php echo $next ? esc_html__( 'Automatic processing active', 'statwrite' ) : esc_html__( 'Automatic processing disabled', 'statwrite' ); ?></span>
 			<a class="wphs-btn is-ghost" href="<?php echo esc_url( admin_url( 'admin.php?page=statwrite-writer' ) ); ?>"><?php esc_html_e( 'AI Writer', 'statwrite' ); ?></a>
 			<a class="wphs-btn is-ghost" href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Settings', 'statwrite' ); ?></a>
 		</div>
@@ -196,7 +203,7 @@ $channel_classes = array(
 
 	<?php if ( ! $data['has_any'] ) : ?>
 		<section class="wphs-empty-state">
-			<div class="wphs-empty-icon"><?php echo $icons['chart']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+			<div class="wphs-empty-icon"><?php echo wp_kses( $icons['chart'], $svg_allowed ); ?></div>
 			<h2><?php esc_html_e( 'No data yet', 'statwrite' ); ?></h2>
 			<p><?php esc_html_e( 'Data starts with the first real visit. Admin and logged-in user visits are not counted by default.', 'statwrite' ); ?></p>
 			<ul class="wphs-steps">
@@ -213,7 +220,7 @@ $channel_classes = array(
 		<div class="wphs-toolbar">
 			<nav class="wphs-segmented" aria-label="<?php esc_attr_e( 'Report range', 'statwrite' ); ?>">
 				<?php foreach ( $ranges as $days => $label ) : ?>
-					<a class="wphs-seg<?php echo $range === $days ? ' is-active' : ''; ?>"
+					<a class="wphs-seg<?php echo esc_attr( $range === $days ? ' is-active' : '' ); ?>"
 						href="<?php echo esc_url( $report_url( $days, $mode ) ); ?>">
 						<?php echo esc_html( $label ); ?>
 					</a>
@@ -230,7 +237,7 @@ $channel_classes = array(
 			<nav class="wphs-segmented wphs-mode-nav" aria-label="<?php esc_attr_e( 'Visitor quality', 'statwrite' ); ?>">
 				<span class="wphs-mode-caption"><?php esc_html_e( 'Quality', 'statwrite' ); ?></span>
 				<?php foreach ( $mode_options as $mode_key => $mode_text ) : ?>
-					<a class="wphs-seg<?php echo $mode === $mode_key ? ' is-active' : ''; ?>"
+					<a class="wphs-seg<?php echo esc_attr( $mode === $mode_key ? ' is-active' : '' ); ?>"
 						href="<?php echo esc_url( $report_url( $range, $mode_key ) ); ?>">
 						<?php echo esc_html( $mode_text ); ?>
 					</a>
@@ -242,37 +249,37 @@ $channel_classes = array(
 		<section class="wphs-kpis">
 			<div class="wphs-kpi">
 				<div class="wphs-kpi-top">
-					<span class="wphs-kpi-icon"><?php echo $icons['eye']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+					<span class="wphs-kpi-icon"><?php echo wp_kses( $icons['eye'], $svg_allowed ); ?></span>
 					<span class="wphs-kpi-label"><?php esc_html_e( 'Pageviews', 'statwrite' ); ?></span>
 				</div>
 				<div class="wphs-kpi-value"><?php echo esc_html( WPHS_Reports::int( $t['pageviews'] ) ); ?></div>
 				<div class="wphs-kpi-foot">
-					<?php echo null === $changes['pageviews'] ? '<span class="wphs-muted">' . esc_html__( 'No previous data', 'statwrite' ) . '</span>' : $trend( $changes['pageviews'] ) . '<span>' . esc_html__( 'vs. previous period', 'statwrite' ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					<?php if ( null === $changes['pageviews'] ) : ?><span class="wphs-muted"><?php esc_html_e( 'No previous data', 'statwrite' ); ?></span><?php else : ?><?php $trend( $changes['pageviews'] ); ?><span><?php esc_html_e( 'vs. previous period', 'statwrite' ); ?></span><?php endif; ?>
 				</div>
 			</div>
 			<div class="wphs-kpi">
 				<div class="wphs-kpi-top">
-					<span class="wphs-kpi-icon"><?php echo $icons['users']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+					<span class="wphs-kpi-icon"><?php echo wp_kses( $icons['users'], $svg_allowed ); ?></span>
 					<span class="wphs-kpi-label"><?php esc_html_e( 'Visitors', 'statwrite' ); ?></span>
 				</div>
 				<div class="wphs-kpi-value"><?php echo esc_html( WPHS_Reports::int( $t['visitors'] ) ); ?></div>
 				<div class="wphs-kpi-foot">
-					<?php echo null === $changes['visitors'] ? '<span class="wphs-muted">' . esc_html__( 'No previous data', 'statwrite' ) . '</span>' : $trend( $changes['visitors'] ) . '<span>' . esc_html__( 'vs. previous period', 'statwrite' ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					<?php if ( null === $changes['visitors'] ) : ?><span class="wphs-muted"><?php esc_html_e( 'No previous data', 'statwrite' ); ?></span><?php else : ?><?php $trend( $changes['visitors'] ); ?><span><?php esc_html_e( 'vs. previous period', 'statwrite' ); ?></span><?php endif; ?>
 				</div>
 			</div>
 			<div class="wphs-kpi">
 				<div class="wphs-kpi-top">
-					<span class="wphs-kpi-icon"><?php echo $icons['activity']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+					<span class="wphs-kpi-icon"><?php echo wp_kses( $icons['activity'], $svg_allowed ); ?></span>
 					<span class="wphs-kpi-label"><?php esc_html_e( 'Sessions', 'statwrite' ); ?></span>
 				</div>
 				<div class="wphs-kpi-value"><?php echo esc_html( WPHS_Reports::int( $t['sessions'] ) ); ?></div>
 				<div class="wphs-kpi-foot">
-					<?php echo null === $changes['sessions'] ? '<span class="wphs-muted">' . esc_html__( 'No previous data', 'statwrite' ) . '</span>' : $trend( $changes['sessions'] ) . '<span>' . esc_html__( 'vs. previous period', 'statwrite' ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					<?php if ( null === $changes['sessions'] ) : ?><span class="wphs-muted"><?php esc_html_e( 'No previous data', 'statwrite' ); ?></span><?php else : ?><?php $trend( $changes['sessions'] ); ?><span><?php esc_html_e( 'vs. previous period', 'statwrite' ); ?></span><?php endif; ?>
 				</div>
 			</div>
 			<div class="wphs-kpi">
 				<div class="wphs-kpi-top">
-					<span class="wphs-kpi-icon"><?php echo $icons['clock']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+					<span class="wphs-kpi-icon"><?php echo wp_kses( $icons['clock'], $svg_allowed ); ?></span>
 					<span class="wphs-kpi-label"><?php esc_html_e( 'Avg. engaged time', 'statwrite' ); ?></span>
 				</div>
 				<div class="wphs-kpi-value is-compact"><?php echo esc_html( WPHS_Reports::duration( $data['avg_engaged'] ) ); ?></div>
@@ -280,7 +287,7 @@ $channel_classes = array(
 			</div>
 			<div class="wphs-kpi">
 				<div class="wphs-kpi-top">
-					<span class="wphs-kpi-icon"><?php echo $icons['bounce']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+					<span class="wphs-kpi-icon"><?php echo wp_kses( $icons['bounce'], $svg_allowed ); ?></span>
 					<span class="wphs-kpi-label"><?php esc_html_e( 'Bounce rate', 'statwrite' ); ?></span>
 				</div>
 				<div class="wphs-kpi-value"><?php echo esc_html( number_format_i18n( $data['bounce_rate'], 0 ) . '%' ); ?></div>
@@ -383,7 +390,7 @@ $channel_classes = array(
 					<?php endforeach; ?>
 				</svg>
 			</div>
-			<div class="wphs-chart-dates<?php echo $n <= 7 ? ' is-dense' : ''; ?>" style="<?php echo esc_attr( $date_style ); ?>">
+			<div class="wphs-chart-dates<?php echo esc_attr( $n <= 7 ? ' is-dense' : '' ); ?>" style="<?php echo esc_attr( $date_style ); ?>">
 				<?php foreach ( $date_labels as $label ) : ?>
 					<span><?php echo esc_html( $label ); ?></span>
 				<?php endforeach; ?>

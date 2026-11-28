@@ -28,7 +28,7 @@ if ( $wphs_delete ) {
 	);
 
 	foreach ( $wphs_tables as $wphs_table ) {
-		$wpdb->query( 'DROP TABLE IF EXISTS ' . $wpdb->prefix . $wphs_table );
+		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . $wphs_table ) );
 	}
 }
 

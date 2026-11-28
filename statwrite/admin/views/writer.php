@@ -57,7 +57,7 @@ $category_select = static function ( $name, $selected, $id ) {
 	);
 };
 ?>
-<div class="wrap wphs wphs-writer" dir="<?php echo is_rtl() ? 'rtl' : 'ltr'; ?>">
+<div class="wrap wphs wphs-writer" dir="<?php echo esc_attr( is_rtl() ? 'rtl' : 'ltr' ); ?>">
 	<hr class="wp-header-end">
 	<header class="wphs-hero">
 		<div class="wphs-hero-brand">
@@ -74,14 +74,14 @@ $category_select = static function ( $name, $selected, $id ) {
 	<?php endif; ?>
 
 	<nav class="wphs-choice" aria-label="<?php esc_attr_e( 'Writing method', 'statwrite' ); ?>">
-		<a class="wphs-choice-card<?php echo 'console' === $tab ? ' is-active' : ''; ?>" href="<?php echo esc_url( add_query_arg( 'tab', 'console', $base_url ) ); ?>">
+		<a class="wphs-choice-card<?php echo esc_attr( 'console' === $tab ? ' is-active' : '' ); ?>" href="<?php echo esc_url( add_query_arg( 'tab', 'console', $base_url ) ); ?>">
 			<span class="wphs-choice-top">
 				<strong><?php WPHS_Admin::wphub_mark(); ?><?php esc_html_e( 'WP-Hub console', 'statwrite' ); ?></strong>
 				<em class="wphs-pill is-blue"><?php esc_html_e( 'Recommended', 'statwrite' ); ?></em>
 			</span>
 			<span class="wphs-choice-desc"><?php esc_html_e( 'No API key needed. The console studies your existing posts, adds internal links and images from your media library, and fills in SEO fields.', 'statwrite' ); ?></span>
 		</a>
-		<a class="wphs-choice-card<?php echo 'manual' === $tab ? ' is-active' : ''; ?>" href="<?php echo esc_url( add_query_arg( 'tab', 'manual', $base_url ) ); ?>">
+		<a class="wphs-choice-card<?php echo esc_attr( 'manual' === $tab ? ' is-active' : '' ); ?>" href="<?php echo esc_url( add_query_arg( 'tab', 'manual', $base_url ) ); ?>">
 			<span class="wphs-choice-top">
 				<strong><?php esc_html_e( 'Your own AI provider', 'statwrite' ); ?></strong>
 				<em class="wphs-pill"><?php esc_html_e( 'Advanced', 'statwrite' ); ?></em>
@@ -139,7 +139,7 @@ $category_select = static function ( $name, $selected, $id ) {
 			</section>
 
 		<?php elseif ( ! $linked ) : ?>
-			<section class="wphs-card wphs-autolink"<?php echo ( $is_admin && ! $standalone ) ? ' data-wphs-autolink' : ''; ?>>
+			<section class="wphs-card wphs-autolink"<?php echo esc_attr( ( $is_admin && ! $standalone ) ? ' data-wphs-autolink' : '' ); ?>>
 				<div class="wphs-card-head">
 					<h2><?php WPHS_Admin::wphub_mark(); ?><?php esc_html_e( 'Connecting to the console', 'statwrite' ); ?></h2>
 					<span class="wphs-pill is-green"><?php esc_html_e( 'Site key connected', 'statwrite' ); ?></span>
@@ -219,7 +219,7 @@ $category_select = static function ( $name, $selected, $id ) {
 						<h2><?php esc_html_e( 'Your articles', 'statwrite' ); ?></h2>
 						<button type="button" class="wphs-link-btn" data-wphs-click="console_articles"><?php esc_html_e( 'Refresh', 'statwrite' ); ?></button>
 					</div>
-					<div class="wphs-article-list" data-wphs-articles data-can-publish="<?php echo in_array( 'publish', WPHS_Content_API::allowed_statuses(), true ) && current_user_can( 'publish_posts' ) ? '1' : '0'; ?>">
+					<div class="wphs-article-list" data-wphs-articles data-can-publish="<?php echo esc_attr( in_array( 'publish', WPHS_Content_API::allowed_statuses(), true ) && current_user_can( 'publish_posts' ) ? '1' : '0' ); ?>">
 						<p class="wphs-muted"><?php esc_html_e( 'Loading…', 'statwrite' ); ?></p>
 					</div>
 				</section>
@@ -270,7 +270,7 @@ $category_select = static function ( $name, $selected, $id ) {
 						<h3 class="wphs-subhead"><?php esc_html_e( 'Recent requests from the console', 'statwrite' ); ?></h3>
 						<ul class="wphs-log">
 							<?php foreach ( $content['log'] as $row ) : ?>
-								<li class="<?php echo 'ok' === $row['result'] ? 'is-ok' : 'is-bad'; ?>">
+								<li class="<?php echo esc_attr( 'ok' === $row['result'] ? 'is-ok' : 'is-bad' ); ?>">
 									<span><?php echo esc_html( wp_date( 'Y/m/d H:i', (int) $row['time'] ) ); ?></span>
 									<code dir="ltr"><?php echo esc_html( $row['route'] ); ?></code>
 									<b><?php echo 'ok' === $row['result'] ? esc_html__( 'Accepted', 'statwrite' ) : esc_html__( 'Rejected', 'statwrite' ); ?></b>
@@ -325,7 +325,7 @@ $category_select = static function ( $name, $selected, $id ) {
 									<option value="custom" <?php selected( $s['provider'], 'custom' ); ?>><?php echo esc_html( $presets['custom']['label'] ); ?></option>
 								</optgroup>
 							</select>
-							<a class="wphs-field-link" data-wphs-signup href="<?php echo esc_url( $preset['signup'] ? $preset['signup'] : '#' ); ?>" target="_blank" rel="noopener"<?php echo $preset['signup'] ? '' : ' hidden'; ?>><span data-label-key><?php esc_html_e( 'Get an API key', 'statwrite' ); ?></span><span data-label-wp hidden><?php esc_html_e( 'Open Settings → Connectors', 'statwrite' ); ?></span> ↗</a>
+							<a class="wphs-field-link" data-wphs-signup href="<?php echo esc_url( $preset['signup'] ? $preset['signup'] : '#' ); ?>" target="_blank" rel="noopener"<?php echo esc_attr( $preset['signup'] ? '' : ' hidden' ); ?>><span data-label-key><?php esc_html_e( 'Get an API key', 'statwrite' ); ?></span><span data-label-wp hidden><?php esc_html_e( 'Open Settings → Connectors', 'statwrite' ); ?></span> ↗</a>
 						</label>
 						<p class="wphs-hint is-wide" data-wphs-wp-only hidden><?php esc_html_e( 'WordPress sends the request with the AI provider and key you connected in Settings → Connectors. No key is stored by Statwrite.', 'statwrite' ); ?></p>
 						<label data-wphs-http><span><?php esc_html_e( 'API base URL', 'statwrite' ); ?></span>

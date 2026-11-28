@@ -61,21 +61,51 @@ final class WPHS_Collector {
 		add_filter( 'litespeed_optm_js_defer_exc', array( __CLASS__, 'litespeed_excludes' ) );
 	}
 
+	/**
+	 * A request header or server value as plain text.
+	 *
+	 * @param string $key Key in $_SERVER.
+	 * @return string
+	 */
+	private static function server_text( $key ) {
+		return isset( $_SERVER[ $key ] ) ? sanitize_text_field( wp_unslash( $_SERVER[ $key ] ) ) : '';
+	}
+
+	/**
+	 * A URL-like server value (request URI, query string, referrer). esc_url_raw() keeps
+	 * percent-encoded characters, so non-Latin page addresses and UTM values survive.
+	 *
+	 * @param string $key Key in $_SERVER.
+	 * @return string
+	 */
+	private static function server_url( $key ) {
+		return isset( $_SERVER[ $key ] ) ? esc_url_raw( wp_unslash( $_SERVER[ $key ] ) ) : '';
+	}
+
+	/**
+	 * The visitor's User-Agent as plain text.
+	 *
+	 * @return string
+	 */
+	public static function user_agent() {
+		return self::server_text( 'HTTP_USER_AGENT' );
+	}
+
 	public static function maybe_capture() {
 		if ( self::skip_request( true ) ) {
 			return;
 		}
 
 		$hit_id = self::random_id();
-		$path   = self::normalize_path( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '/' );
+		$path   = self::normalize_path( self::server_url( 'REQUEST_URI' ) );
 
 		if ( self::blocked_path( $path ) ) {
 			return;
 		}
 
 		if ( ! self::skip_request() ) {
-			$query    = isset( $_SERVER['QUERY_STRING'] ) ? wp_unslash( $_SERVER['QUERY_STRING'] ) : '';
-			$referrer = isset( $_SERVER['HTTP_REFERER'] ) ? wp_unslash( $_SERVER['HTTP_REFERER'] ) : '';
+			$query    = isset( $_SERVER['QUERY_STRING'] ) ? esc_url_raw( '?' . wp_unslash( $_SERVER['QUERY_STRING'] ) ) : '';
+			$referrer = self::server_url( 'HTTP_REFERER' );
 			$ref      = self::referrer_data( $referrer, $query );
 
 			$context = array(
@@ -139,7 +169,7 @@ final class WPHS_Collector {
 			return true;
 		}
 
-		if ( ! isset( $_SERVER['REQUEST_METHOD'] ) || 'GET' !== strtoupper( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) {
+		if ( 'GET' !== strtoupper( self::server_text( 'REQUEST_METHOD' ) ) ) {
 			return true;
 		}
 
@@ -163,12 +193,12 @@ final class WPHS_Collector {
 			return true;
 		}
 
-		$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) : '';
+		$ua = self::user_agent();
 		if ( WPHS_Bot_Filter::is_bot( $ua ) ) {
 			return true;
 		}
 
-		$purpose = isset( $_SERVER['HTTP_SEC_PURPOSE'] ) ? strtolower( wp_unslash( $_SERVER['HTTP_SEC_PURPOSE'] ) ) : '';
+		$purpose = strtolower( self::server_text( 'HTTP_SEC_PURPOSE' ) );
 		if ( false !== strpos( $purpose, 'prefetch' ) || false !== strpos( $purpose, 'prerender' ) ) {
 			return true;
 		}
@@ -177,8 +207,8 @@ final class WPHS_Collector {
 	}
 
 	private static function is_dnt() {
-		$dnt = isset( $_SERVER['HTTP_DNT'] ) ? trim( wp_unslash( $_SERVER['HTTP_DNT'] ) ) : '';
-		$gpc = isset( $_SERVER['HTTP_SEC_GPC'] ) ? trim( wp_unslash( $_SERVER['HTTP_SEC_GPC'] ) ) : '';
+		$dnt = self::server_text( 'HTTP_DNT' );
+		$gpc = self::server_text( 'HTTP_SEC_GPC' );
 
 		return '1' === $dnt || '1' === $gpc;
 	}
@@ -251,10 +281,10 @@ final class WPHS_Collector {
 	}
 
 	public static function client_ip() {
-		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? wp_unslash( $_SERVER['REMOTE_ADDR'] ) : '';
+		$ip = self::server_text( 'REMOTE_ADDR' );
 
-		if ( ! empty( $_SERVER['HTTP_CF_RAY'] ) && ! empty( $_SERVER['HTTP_CF_CONNECTING_IP'] ) ) {
-			$ip = wp_unslash( $_SERVER['HTTP_CF_CONNECTING_IP'] );
+		if ( '' !== self::server_text( 'HTTP_CF_RAY' ) && '' !== self::server_text( 'HTTP_CF_CONNECTING_IP' ) ) {
+			$ip = self::server_text( 'HTTP_CF_CONNECTING_IP' );
 		}
 
 		$ip = trim( (string) apply_filters( 'wphs_visitor_ip', $ip ) );
@@ -272,7 +302,7 @@ final class WPHS_Collector {
 
 	public static function visitor_hash() {
 		$ip = self::client_ip();
-		$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) : '';
+		$ua = self::user_agent();
 
 		return substr( hash_hmac( 'sha256', $ip . '|' . $ua, wp_salt( 'auth' ) . '|' . gmdate( 'Y-m-d' ) ), 0, 32 );
 	}
@@ -282,7 +312,7 @@ final class WPHS_Collector {
 	}
 
 	public static function device() {
-		$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? strtolower( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
+		$ua = strtolower( self::user_agent() );
 
 		if ( preg_match( '/ipad|tablet|kindle|silk|playbook/', $ua ) ) {
 			return 'tablet';
@@ -296,7 +326,7 @@ final class WPHS_Collector {
 	}
 
 	public static function browser() {
-		$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? strtolower( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
+		$ua = strtolower( self::user_agent() );
 
 		if ( preg_match( '/edg\//', $ua ) ) {
 			return 'edge';
@@ -324,7 +354,7 @@ final class WPHS_Collector {
 	}
 
 	public static function os() {
-		$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? strtolower( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
+		$ua = strtolower( self::user_agent() );
 
 		if ( preg_match( '/iphone|ipad|ipod|ios/', $ua ) ) {
 			return 'ios';
@@ -346,10 +376,10 @@ final class WPHS_Collector {
 	}
 
 	public static function country() {
-		$code = isset( $_SERVER['HTTP_CF_IPCOUNTRY'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_SERVER['HTTP_CF_IPCOUNTRY'] ) ) ) : '';
+		$code = strtoupper( self::server_text( 'HTTP_CF_IPCOUNTRY' ) );
 
-		if ( '' === $code && isset( $_SERVER['GEOIP_COUNTRY_CODE'] ) ) {
-			$code = strtoupper( sanitize_text_field( wp_unslash( $_SERVER['GEOIP_COUNTRY_CODE'] ) ) );
+		if ( '' === $code ) {
+			$code = strtoupper( self::server_text( 'GEOIP_COUNTRY_CODE' ) );
 		}
 
 		$code = (string) apply_filters( 'wphs_country', $code );
@@ -530,14 +560,16 @@ final class WPHS_Collector {
 	 * The payload carries the same HMAC signature as the REST route.
 	 */
 	public static function ajax_collect() {
-		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
+		$method = strtoupper( self::server_text( 'REQUEST_METHOD' ) );
 
 		if ( 'POST' !== $method ) {
 			status_header( 405 );
 			exit;
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Public signed analytics beacon; the HMAC signature is verified below.
+		// Public analytics beacon: there is no logged-in user to hold a nonce, so the payload carries an HMAC signature that process_collect() verifies.
+		// The payload is a JSON string; text sanitizers would corrupt it (they strip percent-encoded paths), so it is size-checked, decoded, and every field is sanitized in clean_params().
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$payload = isset( $_POST['payload'] ) ? wp_unslash( $_POST['payload'] ) : '';
 
 		if ( ! is_string( $payload ) || strlen( $payload ) > 2048 ) {
@@ -565,7 +597,37 @@ final class WPHS_Collector {
 		exit;
 	}
 
+	/**
+	 * Sanitizes a decoded beacon payload: only known keys are kept, each with the
+	 * sanitizer that fits its type. process_collect() then validates the values.
+	 *
+	 * @param array $raw Decoded JSON.
+	 * @return array
+	 */
+	private static function clean_params( array $raw, $depth = 0 ) {
+		$clean = array();
+		$urls  = array( 'p', 'r', 'q' );
+
+		foreach ( $raw as $key => $value ) {
+			$key = is_int( $key ) ? $key : sanitize_key( (string) $key );
+
+			if ( is_array( $value ) ) {
+				if ( $depth < 2 ) {
+					$clean[ $key ] = self::clean_params( $value, $depth + 1 );
+				}
+			} elseif ( is_int( $value ) || is_float( $value ) || is_bool( $value ) ) {
+				$clean[ $key ] = $value;
+			} elseif ( is_string( $value ) ) {
+				$clean[ $key ] = ( 0 === $depth && in_array( $key, $urls, true ) ) ? esc_url_raw( $value ) : sanitize_text_field( $value );
+			}
+		}
+
+		return $clean;
+	}
+
 	private static function process_collect( array $params ) {
+		$params = self::clean_params( $params );
+
 		if ( WPHS_Settings::value( 'respect_dnt' ) && self::is_dnt() ) {
 			return true;
 		}
@@ -574,7 +636,7 @@ final class WPHS_Collector {
 			return true;
 		}
 
-		$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) : '';
+		$ua = self::user_agent();
 
 		if ( WPHS_Bot_Filter::is_bot( $ua ) ) {
 			return true;

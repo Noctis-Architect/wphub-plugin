@@ -44,7 +44,7 @@ $next_attempt = $status['next_attempt'] > time() ? sprintf( __( 'in about %s', '
 $cron_next    = $status['cron_next'] > time() ? wp_date( 'Y/m/d H:i', $status['cron_next'] ) : __( 'Waiting to run', 'statwrite' );
 $connected    = $status['token_set'] && '' === $status['last_error'];
 ?>
-<div class="wrap wphs" dir="<?php echo is_rtl() ? 'rtl' : 'ltr'; ?>">
+<div class="wrap wphs" dir="<?php echo esc_attr( is_rtl() ? 'rtl' : 'ltr' ); ?>">
 	<hr class="wp-header-end">
 	<header class="wphs-hero">
 		<div class="wphs-hero-brand">
@@ -55,14 +55,14 @@ $connected    = $status['token_set'] && '' === $status['last_error'];
 			</div>
 		</div>
 		<div class="wphs-hero-side">
-			<span class="wphs-live<?php echo $connected ? ' is-on' : ''; ?>"><i></i><?php echo $status['token_set'] ? ( $connected ? esc_html__( 'Connection ready', 'statwrite' ) : esc_html__( 'Needs review', 'statwrite' ) ) : esc_html__( 'Not configured', 'statwrite' ); ?></span>
+			<span class="wphs-live<?php echo esc_attr( $connected ? ' is-on' : '' ); ?>"><i></i><?php echo $status['token_set'] ? ( $connected ? esc_html__( 'Connection ready', 'statwrite' ) : esc_html__( 'Needs review', 'statwrite' ) ) : esc_html__( 'Not configured', 'statwrite' ); ?></span>
 			<a class="wphs-btn is-ghost" href="<?php echo esc_url( admin_url( 'admin.php?page=statwrite-writer' ) ); ?>"><?php esc_html_e( 'AI Writer', 'statwrite' ); ?></a>
 			<a class="wphs-btn is-ghost" href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Settings', 'statwrite' ); ?></a>
 		</div>
 	</header>
 
 	<?php if ( $notice ) : ?>
-		<div class="wphs-notice<?php echo 'success' === $notice['type'] ? ' is-success' : ' is-error'; ?>"><?php echo esc_html( $notice['message'] ); ?></div>
+		<div class="wphs-notice<?php echo esc_attr( 'success' === $notice['type'] ? ' is-success' : ' is-error' ); ?>"><?php echo esc_html( $notice['message'] ); ?></div>
 	<?php endif; ?>
 
 	<?php if ( ! $status['token_set'] ) : ?>
@@ -126,7 +126,7 @@ $connected    = $status['token_set'] && '' === $status['last_error'];
 		<div class="wphs-status-grid">
 			<div class="wphs-status-item">
 				<div class="wphs-status-label"><?php esc_html_e( 'Connection key', 'statwrite' ); ?></div>
-				<div class="wphs-status-value <?php echo $status['token_set'] ? 'is-ok' : 'is-warn'; ?>"><?php echo $status['token_set'] ? esc_html__( 'Configured', 'statwrite' ) : esc_html__( 'Not configured', 'statwrite' ); ?></div>
+				<div class="wphs-status-value <?php echo esc_attr( $status['token_set'] ? 'is-ok' : 'is-warn' ); ?>"><?php echo $status['token_set'] ? esc_html__( 'Configured', 'statwrite' ) : esc_html__( 'Not configured', 'statwrite' ); ?></div>
 			</div>
 			<div class="wphs-status-item">
 				<div class="wphs-status-label"><?php esc_html_e( 'Last batch', 'statwrite' ); ?></div>
@@ -143,7 +143,7 @@ $connected    = $status['token_set'] && '' === $status['last_error'];
 			</div>
 			<div class="wphs-status-item">
 				<div class="wphs-status-label"><?php esc_html_e( 'Last error', 'statwrite' ); ?></div>
-				<div class="wphs-status-value <?php echo '' !== $status['last_error'] ? 'is-warn' : ''; ?>"><?php echo '' !== $status['last_error'] ? esc_html( $status['last_error'] ) : '—'; ?></div>
+				<div class="wphs-status-value <?php echo esc_attr( '' !== $status['last_error'] ? 'is-warn' : '' ); ?>"><?php echo '' !== $status['last_error'] ? esc_html( $status['last_error'] ) : '—'; ?></div>
 			</div>
 			<div class="wphs-status-item">
 				<div class="wphs-status-label"><?php esc_html_e( 'Old local data', 'statwrite' ); ?></div>

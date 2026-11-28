@@ -172,7 +172,8 @@ final class WPHS_Aggregator {
 
 			$wpdb->query(
 				$wpdb->prepare(
-					"INSERT IGNORE INTO {$hits} (hit_id,client_id,session_hash,visitor_hash,dim_id,day,hour,source,counted,eng_seq,grade,created) VALUES (%s,'',%s,%s,%d,%s,%s,'server',0,0,%s,%d)",
+					"INSERT IGNORE INTO %i (hit_id,client_id,session_hash,visitor_hash,dim_id,day,hour,source,counted,eng_seq,grade,created) VALUES (%s,'',%s,%s,%d,%s,%s,'server',0,0,%s,%d)",
+					$hits,
 					$hit,
 					$session,
 					$visitor,
@@ -199,7 +200,8 @@ final class WPHS_Aggregator {
 
 		$attached = $wpdb->query(
 			$wpdb->prepare(
-				"UPDATE {$hits} SET client_id=%s, source='js', counted=1, grade=%s, dim_id=%d WHERE hit_id=%s AND client_id='' AND counted=0 AND created >= %d",
+				"UPDATE %i SET client_id=%s, source='js', counted=1, grade=%s, dim_id=%d WHERE hit_id=%s AND client_id='' AND counted=0 AND created >= %d",
+				$hits,
 				$client,
 				$grade,
 				$dim_id,
@@ -211,7 +213,8 @@ final class WPHS_Aggregator {
 		if ( 1 === $attached ) {
 			$row = $wpdb->get_row(
 				$wpdb->prepare(
-					"SELECT dim_id,day,hour,session_hash,visitor_hash,created FROM {$hits} WHERE hit_id=%s",
+					"SELECT dim_id,day,hour,session_hash,visitor_hash,created FROM %i WHERE hit_id=%s",
+					$hits,
 					$hit
 				)
 			);
@@ -223,7 +226,7 @@ final class WPHS_Aggregator {
 			return;
 		}
 
-		$exists = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$hits} WHERE client_id=%s", $client ) );
+		$exists = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE client_id=%s", $hits, $client ) );
 
 		if ( $exists ) {
 			return;
@@ -244,7 +247,8 @@ final class WPHS_Aggregator {
 
 		$inserted = $wpdb->query(
 			$wpdb->prepare(
-				"INSERT IGNORE INTO {$hits} (hit_id,client_id,session_hash,visitor_hash,dim_id,day,hour,source,counted,eng_seq,grade,created) VALUES (%s,%s,%s,%s,%d,%s,%s,'js',1,0,%s,%d)",
+				"INSERT IGNORE INTO %i (hit_id,client_id,session_hash,visitor_hash,dim_id,day,hour,source,counted,eng_seq,grade,created) VALUES (%s,%s,%s,%s,%d,%s,%s,'js',1,0,%s,%d)",
+				$hits,
 				$client,
 				$client,
 				$session,
@@ -293,7 +297,8 @@ final class WPHS_Aggregator {
 
 		$new_dim_visitor = (int) $wpdb->query(
 			$wpdb->prepare(
-				"INSERT IGNORE INTO {$seen} (day,dim_id,visitor_hash) VALUES (%s,%d,%s)",
+				"INSERT IGNORE INTO %i (day,dim_id,visitor_hash) VALUES (%s,%d,%s)",
+				$seen,
 				$day,
 				$dim_id,
 				$visitor
@@ -302,7 +307,8 @@ final class WPHS_Aggregator {
 
 		$new_day_visitor = (int) $wpdb->query(
 			$wpdb->prepare(
-				"INSERT IGNORE INTO {$seen_day} (day,visitor_hash) VALUES (%s,%s)",
+				"INSERT IGNORE INTO %i (day,visitor_hash) VALUES (%s,%s)",
+				$seen_day,
 				$day,
 				$visitor
 			)
@@ -310,7 +316,8 @@ final class WPHS_Aggregator {
 
 		$new_grade_visitor = (int) $wpdb->query(
 			$wpdb->prepare(
-				"INSERT IGNORE INTO {$seen_day_grade} (day,grade,visitor_hash) VALUES (%s,%s,%s)",
+				"INSERT IGNORE INTO %i (day,grade,visitor_hash) VALUES (%s,%s,%s)",
+				$seen_day_grade,
 				$day,
 				$grade,
 				$visitor
@@ -319,7 +326,8 @@ final class WPHS_Aggregator {
 
 		$wpdb->query(
 			$wpdb->prepare(
-				"INSERT INTO {$daily} (day,dim_id,pageviews,visitors,engaged) VALUES (%s,%d,1,%d,0) ON DUPLICATE KEY UPDATE pageviews=pageviews+1, visitors=visitors+VALUES(visitors)",
+				"INSERT INTO %i (day,dim_id,pageviews,visitors,engaged) VALUES (%s,%d,1,%d,0) ON DUPLICATE KEY UPDATE pageviews=pageviews+1, visitors=visitors+VALUES(visitors)",
+				$daily,
 				$day,
 				$dim_id,
 				$new_dim_visitor
@@ -328,7 +336,8 @@ final class WPHS_Aggregator {
 
 		$wpdb->query(
 			$wpdb->prepare(
-				"INSERT INTO {$hourly} (hour,dim_id,pageviews,visitors,engaged) VALUES (%s,%d,1,%d,0) ON DUPLICATE KEY UPDATE pageviews=pageviews+1, visitors=visitors+VALUES(visitors)",
+				"INSERT INTO %i (hour,dim_id,pageviews,visitors,engaged) VALUES (%s,%d,1,%d,0) ON DUPLICATE KEY UPDATE pageviews=pageviews+1, visitors=visitors+VALUES(visitors)",
+				$hourly,
 				$hour,
 				$dim_id,
 				$new_dim_visitor
@@ -337,7 +346,8 @@ final class WPHS_Aggregator {
 
 		$new_sess = (int) $wpdb->query(
 			$wpdb->prepare(
-				"INSERT IGNORE INTO {$sessions} (session_hash,visitor_hash,day,dim_id,pageviews,engaged,is_bounce,first_ts,last_ts,grade) VALUES (%s,%s,%s,%d,1,0,1,%d,%d,%s)",
+				"INSERT IGNORE INTO %i (session_hash,visitor_hash,day,dim_id,pageviews,engaged,is_bounce,first_ts,last_ts,grade) VALUES (%s,%s,%s,%d,1,0,1,%d,%d,%s)",
+				$sessions,
 				$session,
 				$visitor,
 				$day,
@@ -355,7 +365,8 @@ final class WPHS_Aggregator {
 		} else {
 			$row = $wpdb->get_row(
 				$wpdb->prepare(
-					"SELECT day,pageviews,is_bounce FROM {$sessions} WHERE session_hash=%s",
+					"SELECT day,pageviews,is_bounce FROM %i WHERE session_hash=%s",
+					$sessions,
 					$session
 				)
 			);
@@ -370,7 +381,8 @@ final class WPHS_Aggregator {
 
 			$wpdb->query(
 				$wpdb->prepare(
-					"UPDATE {$sessions} SET pageviews=pageviews+1, is_bounce=%d, last_ts=GREATEST(last_ts,%d) WHERE session_hash=%s",
+					"UPDATE %i SET pageviews=pageviews+1, is_bounce=%d, last_ts=GREATEST(last_ts,%d) WHERE session_hash=%s",
+					$sessions,
 					$is_bounce,
 					$ts,
 					$session
@@ -381,7 +393,8 @@ final class WPHS_Aggregator {
 		if ( $hit_id ) {
 			$wpdb->query(
 				$wpdb->prepare(
-					"UPDATE {$hits} SET session_hash=%s WHERE hit_id=%s",
+					"UPDATE %i SET session_hash=%s WHERE hit_id=%s",
+					$hits,
 					$session,
 					$hit_id
 				)
@@ -390,7 +403,8 @@ final class WPHS_Aggregator {
 
 		$wpdb->query(
 			$wpdb->prepare(
-				"INSERT INTO {$totals} (day,pageviews,visitors,sessions,bounces,engaged) VALUES (%s,1,%d,%d,%d,0) ON DUPLICATE KEY UPDATE pageviews=pageviews+1, visitors=visitors+VALUES(visitors), sessions=sessions+VALUES(sessions), bounces=GREATEST(0,bounces+VALUES(bounces))",
+				"INSERT INTO %i (day,pageviews,visitors,sessions,bounces,engaged) VALUES (%s,1,%d,%d,%d,0) ON DUPLICATE KEY UPDATE pageviews=pageviews+1, visitors=visitors+VALUES(visitors), sessions=sessions+VALUES(sessions), bounces=GREATEST(0,bounces+VALUES(bounces))",
+				$totals,
 				$day,
 				$new_day_visitor,
 				$new_sess,
@@ -400,7 +414,8 @@ final class WPHS_Aggregator {
 
 		$wpdb->query(
 			$wpdb->prepare(
-				"INSERT INTO {$totals_grade} (day,grade,pageviews,visitors,sessions,bounces,engaged) VALUES (%s,%s,1,%d,%d,%d,0) ON DUPLICATE KEY UPDATE pageviews=pageviews+1, visitors=visitors+VALUES(visitors), sessions=sessions+VALUES(sessions), bounces=GREATEST(0,bounces+VALUES(bounces))",
+				"INSERT INTO %i (day,grade,pageviews,visitors,sessions,bounces,engaged) VALUES (%s,%s,1,%d,%d,%d,0) ON DUPLICATE KEY UPDATE pageviews=pageviews+1, visitors=visitors+VALUES(visitors), sessions=sessions+VALUES(sessions), bounces=GREATEST(0,bounces+VALUES(bounces))",
+				$totals_grade,
 				$day,
 				$grade,
 				$new_grade_visitor,
@@ -417,7 +432,8 @@ final class WPHS_Aggregator {
 
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT session_hash FROM {$sessions} WHERE visitor_hash=%s AND grade=%s AND last_ts >= %d ORDER BY last_ts DESC LIMIT 1",
+				"SELECT session_hash FROM %i WHERE visitor_hash=%s AND grade=%s AND last_ts >= %d ORDER BY last_ts DESC LIMIT 1",
+				$sessions,
 				$visitor,
 				$grade,
 				$ts - 1800
@@ -439,14 +455,16 @@ final class WPHS_Aggregator {
 
 		$wpdb->query(
 			$wpdb->prepare(
-				"UPDATE {$totals} SET bounces=GREATEST(0,bounces-1) WHERE day=%s",
+				"UPDATE %i SET bounces=GREATEST(0,bounces-1) WHERE day=%s",
+				$totals,
 				$day
 			)
 		);
 
 		$wpdb->query(
 			$wpdb->prepare(
-				"UPDATE {$totals_grade} SET bounces=GREATEST(0,bounces-1) WHERE day=%s AND grade=%s",
+				"UPDATE %i SET bounces=GREATEST(0,bounces-1) WHERE day=%s AND grade=%s",
+				$totals_grade,
 				$day,
 				self::valid_grade( $grade, 'u' )
 			)
@@ -466,7 +484,8 @@ final class WPHS_Aggregator {
 
 		$hit = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT hit_id,dim_id,day,hour,session_hash,created,eng_seq,grade FROM {$hits} WHERE client_id=%s LIMIT 1",
+				"SELECT hit_id,dim_id,day,hour,session_hash,created,eng_seq,grade FROM %i WHERE client_id=%s LIMIT 1",
+				$hits,
 				$client
 			)
 		);
@@ -484,7 +503,8 @@ final class WPHS_Aggregator {
 		if ( $seq > 0 ) {
 			$applied = $wpdb->query(
 				$wpdb->prepare(
-					"UPDATE {$hits} SET eng_seq=%d WHERE hit_id=%s AND eng_seq < %d",
+					"UPDATE %i SET eng_seq=%d WHERE hit_id=%s AND eng_seq < %d",
+					$hits,
 					$seq,
 					$hit->hit_id,
 					$seq
@@ -541,7 +561,8 @@ final class WPHS_Aggregator {
 
 		$wpdb->query(
 			$wpdb->prepare(
-				"INSERT INTO {$daily} (day,dim_id,pageviews,visitors,engaged) VALUES (%s,%d,0,0,%d) ON DUPLICATE KEY UPDATE engaged=engaged+VALUES(engaged)",
+				"INSERT INTO %i (day,dim_id,pageviews,visitors,engaged) VALUES (%s,%d,0,0,%d) ON DUPLICATE KEY UPDATE engaged=engaged+VALUES(engaged)",
+				$daily,
 				$day,
 				$dim_id,
 				$seconds
@@ -550,7 +571,8 @@ final class WPHS_Aggregator {
 
 		$wpdb->query(
 			$wpdb->prepare(
-				"INSERT INTO {$hourly} (hour,dim_id,pageviews,visitors,engaged) VALUES (%s,%d,0,0,%d) ON DUPLICATE KEY UPDATE engaged=engaged+VALUES(engaged)",
+				"INSERT INTO %i (hour,dim_id,pageviews,visitors,engaged) VALUES (%s,%d,0,0,%d) ON DUPLICATE KEY UPDATE engaged=engaged+VALUES(engaged)",
+				$hourly,
 				$hour,
 				$dim_id,
 				$seconds
@@ -559,7 +581,8 @@ final class WPHS_Aggregator {
 
 		$wpdb->query(
 			$wpdb->prepare(
-				"INSERT INTO {$totals} (day,pageviews,visitors,sessions,bounces,engaged) VALUES (%s,0,0,0,0,%d) ON DUPLICATE KEY UPDATE engaged=engaged+VALUES(engaged)",
+				"INSERT INTO %i (day,pageviews,visitors,sessions,bounces,engaged) VALUES (%s,0,0,0,0,%d) ON DUPLICATE KEY UPDATE engaged=engaged+VALUES(engaged)",
+				$totals,
 				$day,
 				$seconds
 			)
@@ -567,7 +590,8 @@ final class WPHS_Aggregator {
 
 		$wpdb->query(
 			$wpdb->prepare(
-				"INSERT INTO {$totals_grade} (day,grade,pageviews,visitors,sessions,bounces,engaged) VALUES (%s,%s,0,0,0,0,%d) ON DUPLICATE KEY UPDATE engaged=engaged+VALUES(engaged)",
+				"INSERT INTO %i (day,grade,pageviews,visitors,sessions,bounces,engaged) VALUES (%s,%s,0,0,0,0,%d) ON DUPLICATE KEY UPDATE engaged=engaged+VALUES(engaged)",
+				$totals_grade,
 				$day,
 				$grade,
 				$seconds
@@ -576,7 +600,8 @@ final class WPHS_Aggregator {
 
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT day,pageviews,engaged,is_bounce FROM {$sessions} WHERE session_hash=%s",
+				"SELECT day,pageviews,engaged,is_bounce FROM %i WHERE session_hash=%s",
+				$sessions,
 				$session
 			)
 		);
@@ -595,7 +620,8 @@ final class WPHS_Aggregator {
 
 		$wpdb->query(
 			$wpdb->prepare(
-				"UPDATE {$sessions} SET engaged=engaged+%d, is_bounce=%d, last_ts=GREATEST(last_ts,%d) WHERE session_hash=%s",
+				"UPDATE %i SET engaged=engaged+%d, is_bounce=%d, last_ts=GREATEST(last_ts,%d) WHERE session_hash=%s",
+				$sessions,
 				$seconds,
 				$is_bounce,
 				time(),
@@ -615,7 +641,8 @@ final class WPHS_Aggregator {
 
 		$wpdb->query(
 			$wpdb->prepare(
-				"INSERT INTO {$events} (day,dim_id,event,count) VALUES (%s,%d,%s,%d) ON DUPLICATE KEY UPDATE count=count+VALUES(count)",
+				"INSERT INTO %i (day,dim_id,event,count) VALUES (%s,%d,%s,%d) ON DUPLICATE KEY UPDATE count=count+VALUES(count)",
+				$events,
 				$day,
 				$dim_id,
 				substr( $name, 0, 32 ),
@@ -648,7 +675,8 @@ final class WPHS_Aggregator {
 			if ( '' === $page_title && '' !== $title ) {
 				$wpdb->query(
 					$wpdb->prepare(
-						"UPDATE {$pages} SET title=%s WHERE id=%d",
+						"UPDATE %i SET title=%s WHERE id=%d",
+						$pages,
 						$title,
 						$page_id
 					)
@@ -659,7 +687,8 @@ final class WPHS_Aggregator {
 		} else {
 			$page = $wpdb->get_row(
 				$wpdb->prepare(
-					"SELECT id,title FROM {$pages} WHERE page_key=%s",
+					"SELECT id,title FROM %i WHERE page_key=%s",
+					$pages,
 					$key
 				)
 			);
@@ -671,7 +700,8 @@ final class WPHS_Aggregator {
 				if ( '' === $page_title && '' !== $title ) {
 					$wpdb->query(
 						$wpdb->prepare(
-							"UPDATE {$pages} SET title=%s WHERE id=%d",
+							"UPDATE %i SET title=%s WHERE id=%d",
+							$pages,
 							$title,
 							$page_id
 						)
@@ -682,7 +712,8 @@ final class WPHS_Aggregator {
 			} else {
 				$wpdb->query(
 					$wpdb->prepare(
-						"INSERT IGNORE INTO {$pages} (page_key,path,title,post_id) VALUES (%s,%s,%s,%d)",
+						"INSERT IGNORE INTO %i (page_key,path,title,post_id) VALUES (%s,%s,%s,%d)",
+						$pages,
 						$key,
 						$path,
 						$title,
@@ -690,7 +721,7 @@ final class WPHS_Aggregator {
 					)
 				);
 
-				$page_id    = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$pages} WHERE page_key=%s", $key ) );
+				$page_id    = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM %i WHERE page_key=%s", $pages, $key ) );
 				$page_title = $title;
 			}
 
@@ -729,12 +760,13 @@ final class WPHS_Aggregator {
 			$dim_id = self::$dims[ $dim_hash ];
 		} else {
 			$dims = WPHS_Schema::table( 'dims' );
-			$dim_id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$dims} WHERE dim_hash=%s", $dim_hash ) );
+			$dim_id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM %i WHERE dim_hash=%s", $dims, $dim_hash ) );
 
 			if ( ! $dim_id ) {
 				$wpdb->query(
 					$wpdb->prepare(
-						"INSERT IGNORE INTO {$dims} (dim_hash,page_id,referrer_host,channel,device,browser,country,grade) VALUES (%s,%d,%s,%s,%s,%s,%s,%s)",
+						"INSERT IGNORE INTO %i (dim_hash,page_id,referrer_host,channel,device,browser,country,grade) VALUES (%s,%d,%s,%s,%s,%s,%s,%s)",
+						$dims,
 						$dim_hash,
 						$page_id,
 						$referrer,
@@ -746,7 +778,7 @@ final class WPHS_Aggregator {
 					)
 				);
 
-				$dim_id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$dims} WHERE dim_hash=%s", $dim_hash ) );
+				$dim_id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM %i WHERE dim_hash=%s", $dims, $dim_hash ) );
 			}
 
 			self::$dims[ $dim_hash ] = $dim_id;
@@ -774,7 +806,8 @@ final class WPHS_Aggregator {
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT hit_id,dim_id,day,hour,session_hash,visitor_hash,grade FROM {$hits} WHERE source='server' AND counted=0 AND created < %d ORDER BY created ASC LIMIT 500",
+				"SELECT hit_id,dim_id,day,hour,session_hash,visitor_hash,grade FROM %i WHERE source='server' AND counted=0 AND created < %d ORDER BY created ASC LIMIT 500",
+				$hits,
 				time() - self::FINALIZE_DELAY
 			)
 		);
@@ -784,7 +817,8 @@ final class WPHS_Aggregator {
 
 			$wpdb->query(
 				$wpdb->prepare(
-					"UPDATE {$hits} SET counted=1 WHERE hit_id=%s AND counted=0",
+					"UPDATE %i SET counted=1 WHERE hit_id=%s AND counted=0",
+					$hits,
 					$row->hit_id
 				)
 			);
@@ -825,19 +859,19 @@ final class WPHS_Aggregator {
 		$totals         = WPHS_Schema::table( 'totals' );
 		$totals_grade   = WPHS_Schema::table( 'totals_grade' );
 
-		$wpdb->query( $wpdb->prepare( "DELETE FROM {$hourly} WHERE hour < %s", $detail_cutoff . ' 00:00:00' ) );
-		$wpdb->query( $wpdb->prepare( "DELETE FROM {$events} WHERE day < %s", $detail_cutoff ) );
-		$wpdb->query( $wpdb->prepare( "DELETE FROM {$seen} WHERE day < %s", $detail_cutoff ) );
-		$wpdb->query( $wpdb->prepare( "DELETE FROM {$seen_day} WHERE day < %s", $detail_cutoff ) );
-		$wpdb->query( $wpdb->prepare( "DELETE FROM {$seen_day_grade} WHERE day < %s", $detail_cutoff ) );
-		$wpdb->query( $wpdb->prepare( "DELETE FROM {$sessions} WHERE day < %s", $detail_cutoff ) );
-		$wpdb->query( $wpdb->prepare( "DELETE FROM {$hits} WHERE created < %d", time() - ( 7 * DAY_IN_SECONDS ) ) );
-		$wpdb->query( $wpdb->prepare( "DELETE FROM {$daily} WHERE day < %s", $daily_cutoff ) );
+		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE hour < %s", $hourly, $detail_cutoff . ' 00:00:00' ) );
+		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE day < %s", $events, $detail_cutoff ) );
+		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE day < %s", $seen, $detail_cutoff ) );
+		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE day < %s", $seen_day, $detail_cutoff ) );
+		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE day < %s", $seen_day_grade, $detail_cutoff ) );
+		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE day < %s", $sessions, $detail_cutoff ) );
+		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE created < %d", $hits, time() - ( 7 * DAY_IN_SECONDS ) ) );
+		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE day < %s", $daily, $daily_cutoff ) );
 
 		if ( $months > 0 ) {
 			$totals_cutoff = gmdate( 'Y-m-d', strtotime( '-' . $months . ' months', $now ) );
-			$wpdb->query( $wpdb->prepare( "DELETE FROM {$totals} WHERE day < %s", $totals_cutoff ) );
-			$wpdb->query( $wpdb->prepare( "DELETE FROM {$totals_grade} WHERE day < %s", $totals_cutoff ) );
+			$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE day < %s", $totals, $totals_cutoff ) );
+			$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE day < %s", $totals_grade, $totals_cutoff ) );
 		}
 
 		WPHS_Spool::cleanup_old( 3 );

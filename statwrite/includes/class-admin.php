@@ -60,7 +60,7 @@ final class WPHS_Admin {
 			'statwrite',
 			array( __CLASS__, 'render_dashboard' ),
 			self::menu_icon(),
-			3 // Right below Dashboard: visitor analytics is the first thing site owners check each day.
+			58 // After Comments, just above Appearance, next to other plugin menus.
 		);
 
 		add_submenu_page(
@@ -248,7 +248,31 @@ final class WPHS_Admin {
 
 		$old_token = WPHS_Settings::value( 'console_token' );
 
-		WPHS_Settings::save( wp_unslash( $_POST ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Every field is sanitized in WPHS_Settings::sanitize().
+		// Read only the settings fields, each with the sanitizer for its type; WPHS_Settings::sanitize() then validates the values.
+		$input = array();
+
+		if ( isset( $_POST['storage_mode'] ) ) {
+			$input['storage_mode'] = sanitize_key( wp_unslash( $_POST['storage_mode'] ) );
+		}
+
+		if ( isset( $_POST['console_token'] ) ) {
+			$input['console_token'] = sanitize_text_field( wp_unslash( $_POST['console_token'] ) );
+		}
+
+		foreach ( array( 'retention_detail_days', 'retention_daily_days', 'retention_totals_months' ) as $field ) {
+			if ( isset( $_POST[ $field ] ) ) {
+				$input[ $field ] = absint( $_POST[ $field ] );
+			}
+		}
+
+		foreach ( array( 'track_logged_in', 'respect_dnt', 'bot_js_check', 'delete_on_uninstall' ) as $field ) {
+			$input[ $field ] = ! empty( $_POST[ $field ] );
+		}
+
+		// Not on the form: keep the stored value.
+		$input['exclude_404'] = (bool) WPHS_Settings::value( 'exclude_404' );
+
+		WPHS_Settings::save( $input );
 		delete_option( 'wphs_last_cleanup' );
 
 		// A new site key connects everything at once, article writing included.

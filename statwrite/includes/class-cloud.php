@@ -504,7 +504,7 @@ final class WPHS_Cloud {
 		$tables = array( 'pages', 'dims', 'daily', 'hourly', 'totals', 'totals_grade', 'events', 'seen', 'seen_day', 'seen_day_grade', 'sessions', 'hits' );
 
 		foreach ( $tables as $table ) {
-			$wpdb->query( 'TRUNCATE TABLE ' . WPHS_Schema::table( $table ) );
+			$wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', WPHS_Schema::table( $table ) ) );
 		}
 
 		delete_option( 'wphs_last_run' );
@@ -668,7 +668,7 @@ final class WPHS_Cloud {
 
 		$table = WPHS_Schema::table( 'totals' );
 
-		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" );
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i", $table ) );
 	}
 
 	private static function result( $ok, $message, $sent, $pending, $http ) {
