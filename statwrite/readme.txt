@@ -172,10 +172,10 @@ No. Statwrite adds nothing to your public pages except the cookie-free tracker s
 
 == Screenshots ==
 
-1. Statwrite dashboard overview with pageviews, visitors, sessions, average engaged time, bounce rate, and traffic quality.
+1. Dashboard overview: pageviews, visitors, sessions, engaged time, bounce rate, visitor quality and daily chart (English and Persian side by side).
 2. Top pages, sources, devices and events.
-3. Settings: console connection, storage mode, privacy and data retention.
-4. AI Writer: choose the WP-Hub console or your own AI provider.
+3. Settings: WP-Hub console key, storage location, privacy and data retention.
+4. AI Writer: connect the WP-Hub console with one site key, or use your own AI provider.
 
 The screenshots use demo data from a test site.
 
