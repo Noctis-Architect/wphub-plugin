@@ -241,6 +241,13 @@ $category_select = static function ( $name, $selected, $id ) {
 								</td>
 							</tr>
 							<tr>
+								<th scope="row"><?php esc_html_e( 'Existing posts', 'statwrite' ); ?></th>
+								<td>
+									<label><input type="checkbox" name="allow_edit" value="1" <?php checked( ! empty( $content['allow_edit'] ) ); ?>> <?php esc_html_e( 'Allow the console to edit existing posts', 'statwrite' ); ?></label>
+									<p class="wphs-hint"><?php esc_html_e( 'Lets you open a published post in the console, edit it by hand or with AI, and send the changes back. The post keeps its status and author, WordPress keeps a revision, and changes made here in the meantime are never overwritten. Pages, products and page-builder layouts are never changed.', 'statwrite' ); ?></p>
+								</td>
+							</tr>
+							<tr>
 								<th scope="row"><label for="wphs-c-author"><?php esc_html_e( 'Author', 'statwrite' ); ?></label></th>
 								<td>
 									<select id="wphs-c-author" name="author_id">

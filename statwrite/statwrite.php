@@ -3,7 +3,7 @@
  * Plugin Name: Statwrite – Analytics, AI Writer & Console Connector
  * Plugin URI:  https://wp-hub.org
  * Description: Cookie-free visitor analytics and an AI article writer (WP-Hub console or your own AI provider), with optional speed, security and uptime reports from the WP-Hub console.
- * Version:     0.5.0
+ * Version:     0.5.1
  * Author:      Mr Noctis
  * License:     GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WPHS_VERSION', '0.5.0' );
+define( 'WPHS_VERSION', '0.5.1' );
 define( 'WPHS_PRODUCTION_CONSOLE_URL', 'https://console.wp-hub.org' );
 define( 'WPHS_SLUG', 'statwrite' );
 define( 'WPHS_FILE', __FILE__ );

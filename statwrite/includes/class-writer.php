@@ -159,6 +159,7 @@ final class WPHS_Writer {
 		if ( 'console' === $section ) {
 			$changes = array(
 				'allow_publish'    => ! empty( $_POST['allow_publish'] ),
+				'allow_edit'       => ! empty( $_POST['allow_edit'] ),
 				'author_id'        => isset( $_POST['author_id'] ) ? absint( $_POST['author_id'] ) : 0,
 				'default_category' => isset( $_POST['default_category'] ) ? absint( $_POST['default_category'] ) : 0,
 			);

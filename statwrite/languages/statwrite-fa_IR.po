@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Statwrite 0.5.0\n"
+"Project-Id-Version: Statwrite 0.5.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/statwrite\n"
 "POT-Creation-Date: 2026-11-24T08:51:55+00:00\n"
 "PO-Revision-Date: 2026-11-07 23:14+0330\n"
@@ -2127,3 +2127,35 @@ msgid ""
 msgstr ""
 "مدل مقالهٔ قابل‌استفاده‌ای برنگرداند. دوباره تلاش کنید یا سقف توکن خروجی را "
 "بالا ببرید."
+
+#: admin/views/writer.php:245
+msgid "Existing posts"
+msgstr "نوشته‌های موجود"
+
+#: admin/views/writer.php:247
+msgid "Allow the console to edit existing posts"
+msgstr "اجازهٔ ویرایش نوشته‌های موجود به کنسول"
+
+#: admin/views/writer.php:248
+msgid "Lets you open a published post in the console, edit it by hand or with AI, and send the changes back. The post keeps its status and author, WordPress keeps a revision, and changes made here in the meantime are never overwritten. Pages, products and page-builder layouts are never changed."
+msgstr "با این گزینه می‌توانید یک نوشتهٔ منتشرشده را در کنسول باز کنید، دستی یا با هوش مصنوعی ویرایش کنید و تغییرات را برگردانید. وضعیت و نویسندهٔ نوشته تغییر نمی‌کند، وردپرس یک نسخهٔ قبلی (رونوشت) نگه می‌دارد و اگر نوشته در این فاصله اینجا ویرایش شده باشد، بازنویسی نمی‌شود. برگه‌ها، محصولات و صفحه‌های ساخته‌شده با صفحه‌ساز هرگز تغییر نمی‌کنند."
+
+#: includes/class-content-api.php
+msgid "Post not found."
+msgstr "نوشته پیدا نشد."
+
+#: includes/class-content-api.php
+msgid "Editing existing posts from the console is turned off in Statwrite."
+msgstr "ویرایش نوشته‌های موجود از کنسول در Statwrite خاموش است."
+
+#: includes/class-content-api.php
+msgid "The Statwrite author is not allowed to edit this post."
+msgstr "نویسندهٔ تعیین‌شده در Statwrite اجازهٔ ویرایش این نوشته را ندارد."
+
+#: includes/class-content-api.php
+msgid "This post cannot be edited from the console."
+msgstr "این نوشته از کنسول قابل ویرایش نیست."
+
+#: includes/class-content-api.php
+msgid "The post changed in WordPress after it was opened in the console."
+msgstr "نوشته بعد از باز شدن در کنسول، در وردپرس تغییر کرده است."

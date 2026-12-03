@@ -39,6 +39,7 @@ final class WPHS_Content_API {
 		return array(
 			'secret'           => '',
 			'allow_publish'    => false,
+			'allow_edit'       => false,
 			'author_id'        => 0,
 			'default_category' => 0,
 			'linked_at'        => 0,
@@ -81,7 +82,7 @@ final class WPHS_Content_API {
 			return;
 		}
 
-		$routes = array( 'ping', 'posts', 'terms', 'media', 'publish', 'update' );
+		$routes = array( 'ping', 'posts', 'post', 'terms', 'media', 'publish', 'update' );
 
 		foreach ( $routes as $route ) {
 			register_rest_route(
@@ -199,6 +200,7 @@ final class WPHS_Content_API {
 				'seo_plugin'       => WPHS_Content_SEO::detect(),
 				'can_publish'      => in_array( 'publish', self::allowed_statuses(), true ),
 				'allowed_statuses' => self::allowed_statuses(),
+				'can_edit_existing' => (bool) self::settings()['allow_edit'],
 				'author'           => $author ? array(
 					'id'   => $author->ID,
 					'name' => $author->display_name,
@@ -275,6 +277,77 @@ final class WPHS_Content_API {
 				'items'       => $items,
 				'total'       => (int) $query->found_posts,
 				'total_pages' => (int) $query->max_num_pages,
+			)
+		);
+	}
+
+	/**
+	 * Why an existing post cannot be edited from the console, or '' when it can.
+	 *
+	 * Posts built with a page builder keep their layout outside post_content, and
+	 * markup that wp_kses_post() would strip (embeds, scripts) would be lost on save.
+	 *
+	 * @param WP_Post $post Post.
+	 * @return string
+	 */
+	private static function edit_blocker( $post ) {
+		if ( 'builder' === get_post_meta( $post->ID, '_elementor_edit_mode', true ) ) {
+			return 'page_builder';
+		}
+
+		if ( 'on' === get_post_meta( $post->ID, '_et_pb_use_builder', true ) || get_post_meta( $post->ID, '_fl_builder_enabled', true ) ) {
+			return 'page_builder';
+		}
+
+		if ( wp_kses_post( $post->post_content ) !== $post->post_content ) {
+			return 'unsafe_markup';
+		}
+
+		return '';
+	}
+
+	/**
+	 * Returns one published post with its raw (editable) content.
+	 * Only regular posts are offered; pages and products stay read-only.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public static function route_post( WP_REST_Request $request ) {
+		$p       = (array) $request->get_json_params();
+		$post_id = isset( $p['id'] ) ? (int) $p['id'] : 0;
+		$post    = $post_id ? get_post( $post_id ) : null;
+
+		if ( ! $post || 'post' !== $post->post_type || 'publish' !== $post->post_status ) {
+			return new WP_Error( 'wphub_not_found', __( 'Post not found.', 'statwrite' ), array( 'status' => 404 ) );
+		}
+
+		$tags = array();
+
+		foreach ( (array) get_the_tags( $post->ID ) as $tag ) {
+			if ( $tag ) {
+				$tags[] = $tag->name;
+			}
+		}
+
+		$blocker = self::edit_blocker( $post );
+
+		return rest_ensure_response(
+			array(
+				'id'             => $post->ID,
+				'title'          => $post->post_title,
+				'slug'           => $post->post_name,
+				'link'           => get_permalink( $post ),
+				'status'         => $post->post_status,
+				'content_raw'    => $post->post_content,
+				'excerpt'        => $post->post_excerpt,
+				'modified'       => get_post_modified_time( 'c', true, $post ),
+				'categories'     => array_map( 'intval', wp_get_post_categories( $post->ID ) ),
+				'tags'           => $tags,
+				'featured_media' => (int) get_post_thumbnail_id( $post->ID ),
+				'seo'            => WPHS_Content_SEO::read( $post->ID ),
+				'editable'       => '' === $blocker && (bool) self::settings()['allow_edit'],
+				'blocker'        => '' !== $blocker ? $blocker : ( self::settings()['allow_edit'] ? '' : 'edit_disabled' ),
 			)
 		);
 	}
@@ -398,13 +471,43 @@ final class WPHS_Content_API {
 	public static function route_update( WP_REST_Request $request ) {
 		$p       = (array) $request->get_json_params();
 		$post_id = isset( $p['id'] ) ? (int) $p['id'] : 0;
+		$post    = $post_id ? get_post( $post_id ) : null;
 
-		// Only posts that the console created may be overwritten.
-		if ( ! $post_id || ! get_post( $post_id ) || ! get_post_meta( $post_id, '_wphub_article_id', true ) ) {
-			return new WP_Error( 'wphub_not_found', __( 'This post was not created by WP-Hub.', 'statwrite' ), array( 'status' => 404 ) );
+		if ( ! $post || 'post' !== $post->post_type ) {
+			return new WP_Error( 'wphub_not_found', __( 'Post not found.', 'statwrite' ), array( 'status' => 404 ) );
 		}
 
-		$postarr = self::prepare_postarr( $p, true );
+		$created_by_console = (bool) get_post_meta( $post_id, '_wphub_article_id', true );
+
+		if ( ! $created_by_console ) {
+			// Existing posts: only with the owner's opt-in, only if the configured author may edit
+			// this post, never for page-builder layouts or markup that would be stripped on save.
+			if ( ! self::settings()['allow_edit'] ) {
+				return new WP_Error( 'wphub_edit_disabled', __( 'Editing existing posts from the console is turned off in Statwrite.', 'statwrite' ), array( 'status' => 403 ) );
+			}
+
+			if ( ! user_can( self::author_id(), 'edit_post', $post_id ) ) {
+				return new WP_Error( 'wphub_edit_forbidden', __( 'The Statwrite author is not allowed to edit this post.', 'statwrite' ), array( 'status' => 403 ) );
+			}
+
+			if ( '' !== self::edit_blocker( $post ) ) {
+				return new WP_Error( 'wphub_not_editable', __( 'This post cannot be edited from the console.', 'statwrite' ), array( 'status' => 409 ) );
+			}
+		}
+
+		$expected = isset( $p['expected_modified'] ) ? (string) $p['expected_modified'] : '';
+
+		if ( '' !== $expected && get_post_modified_time( 'c', true, $post ) !== $expected ) {
+			return new WP_Error( 'wphub_conflict', __( 'The post changed in WordPress after it was opened in the console.', 'statwrite' ), array( 'status' => 409 ) );
+		}
+
+		$keep_status = isset( $p['status'] ) && 'keep' === $p['status'];
+
+		if ( $keep_status ) {
+			$p['status'] = $post->post_status;
+		}
+
+		$postarr = self::prepare_postarr( $p, true, $keep_status );
 
 		if ( is_wp_error( $postarr ) ) {
 			return $postarr;
@@ -415,6 +518,11 @@ final class WPHS_Content_API {
 
 		if ( is_wp_error( $result ) ) {
 			return $result;
+		}
+
+		if ( ! $created_by_console ) {
+			// Imported posts stay ordinary posts: they never gain the console marker.
+			unset( $p['source'] );
 		}
 
 		return self::saved_response( $post_id, $p );
@@ -428,15 +536,17 @@ final class WPHS_Content_API {
 				'id'          => $post_id,
 				'link'        => get_permalink( $post_id ),
 				'status'      => get_post_status( $post_id ),
+				'modified'    => get_post_modified_time( 'c', true, $post_id ),
 				'seo_applied' => $seo,
 			)
 		);
 	}
 
-	private static function prepare_postarr( array $p, $is_update ) {
+	private static function prepare_postarr( array $p, $is_update, $keep_status = false ) {
 		$status = isset( $p['status'] ) ? sanitize_key( $p['status'] ) : 'draft';
 
-		if ( ! in_array( $status, self::allowed_statuses(), true ) ) {
+		// Keeping an existing post's own status is not a publishing decision.
+		if ( ! $keep_status && ! in_array( $status, self::allowed_statuses(), true ) ) {
 			return new WP_Error( 'wphub_status_forbidden', __( 'Direct publishing is turned off in Statwrite; send the article as a draft.', 'statwrite' ), array( 'status' => 403 ) );
 		}
 

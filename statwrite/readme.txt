@@ -4,7 +4,7 @@ Tags: analytics, ai writer, seo, privacy, cookieless
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.5.0
+Stable tag: 0.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,7 +28,7 @@ Statwrite gives you cookie-free visitor analytics and an AI article writer insid
 
 Write complete, SEO-ready articles and save them as drafts for review. Choose how the text is generated:
 
-* **WP-Hub console (recommended):** connect a free site key and write from inside WordPress. The console studies your published posts, adds internal links and images from your media library, and fills in the SEO title, meta description, focus keyword and FAQ schema. Monthly limits come from your console plan. Nothing is published without your permission: by default the console can only create drafts.
+* **WP-Hub console (recommended):** connect a free site key and write from inside WordPress. The console studies your published posts, adds internal links and images from your media library, and fills in the SEO title, meta description, focus keyword and FAQ schema. Monthly limits come from your console plan. Nothing is published without your permission: by default the console can only create drafts. If you allow it, you can also open an existing post in the console, improve it by hand or with AI, and send the changes back.
 * **Your own AI provider (advanced):** use your own API key with OpenAI, Anthropic, Google Gemini, OpenRouter, DeepSeek, Groq, Mistral, AvalAI, GapGPT, Metis AI, a self-hosted model (Ollama, LM Studio) or any OpenAI-compatible API. On WordPress 7.0+ you can also use the AI provider connected in **Settings → Connectors**. You set the system prompt, site topic, business description, audience, brand voice, language, house rules, length, internal links and FAQ, and test the connection before writing. Requests go directly from your site to the provider you chose; WP-Hub is not involved.
 
 Works with Yoast SEO, Rank Math and All in One SEO. Without an SEO plugin, Statwrite prints the meta description and FAQ schema for its own articles.
@@ -73,7 +73,39 @@ Uninstalling the plugin removes its settings and temporary queue. Analytics tabl
 
 = فارسی =
 
-Statwrite یک افزونهٔ سبک و بدون کوکی آمار بازدید است. به‌صورت پیش‌فرض همه‌چیز روی همان سایت ذخیره می‌شود و هیچ رویداد آماری به بیرون ارسال نمی‌شود. حالت ابری اختیاری است و برای آن به کلید اتصال از کنسول WP-Hub نیاز دارید. ربات‌ها با User-Agent و سیگنال‌های مرورگر فیلتر می‌شوند، DNT/GPC رعایت می‌شود و بازدید کاربران واردشده به‌صورت پیش‌فرض ثبت نمی‌شود. رابط مدیریت به انگلیسی است و ترجمهٔ فارسی همراه افزونه است و وقتی زبان پیشخوان فارسی باشد خودکار نمایش داده می‌شود.
+**Statwrite — آمار بازدید بدون کوکی و نویسندهٔ مقالهٔ هوش مصنوعی**
+
+Statwrite یک افزونهٔ سبک و کامل برای وردپرس است که آمار بازدید سایت را بدون کوکی ثبت می‌کند و امکان نوشتن مقالهٔ سئوشده را داخل پیشخوان خودتان می‌دهد. برای شروع هیچ حساب کاربری لازم نیست و همه‌چیز به‌صورت پیش‌فرض روی همان سایت ذخیره می‌شود. اگر بخواهید، با یک کلید رایگان به کنسول WP-Hub وصل می‌شوید و گزارش سرعت، امنیت و آپ‌تایم و نویسندهٔ هوش مصنوعی مدیریت‌شده (بدون نیاز به کلید API) هم اضافه می‌شود.
+
+**آمار بازدید**
+
+* بدون کوکی، بدون پروفایل شخصی و بدون شناسهٔ مشترک بین سایت‌ها؛ سازگار با قوانین حریم خصوصی.
+* ثبت بازدید صفحه، منبع ورودی و کانال، دستگاه، مرورگر، زمان تعامل، عمق اسکرول و رویدادهای کلیک خروجی، دانلود، فرم و سبد خرید.
+* فیلتر ربات‌ها با User-Agent و نشانه‌های مرورگر؛ چهار حالت گزارش: «مرورگر شناسایی‌شده» (پیش‌فرض)، «همه»، «بدون مرورگر» و «ربات»، همراه با تفکیک کیفیت بازدید.
+* احترام به DNT و GPC؛ بازدید کاربران واردشده به‌صورت پیش‌فرض ثبت نمی‌شود.
+* نگهداری پله‌ای داده‌ها: جزئیات بازدید ۳۰ روز، گزارش روزانه ۱۸۰ روز و جمع روزانه ۲۴ ماه، هر سه قابل تنظیم.
+* دو حالت ذخیره‌سازی: «روی همین سایت» (پیش‌فرض؛ هیچ داده‌ای خارج نمی‌شود) یا «در کنسول WP-Hub» (اختیاری؛ دیتابیس سایت سبک می‌ماند).
+
+**نویسندهٔ هوش مصنوعی**
+
+* مقالهٔ کامل و آمادهٔ سئو بنویسید و برای بازبینی به‌صورت پیش‌نویس ذخیره کنید.
+* حالت کنسول WP-Hub (پیشنهادی، بدون کلید API): کنسول نوشته‌های منتشرشدهٔ سایت را بررسی می‌کند، لینک داخلی و تصویر از کتابخانهٔ رسانه اضافه می‌کند و عنوان سئو، توضیح متا، کلیدواژهٔ اصلی و اسکیمای FAQ را پر می‌کند. سهمیهٔ ماهانه از طرح کنسول شما می‌آید و بدون اجازهٔ شما هیچ مطلبی منتشر نمی‌شود.
+* حالت ارائه‌دهندهٔ دلخواه: کلید API خودتان با OpenAI، Anthropic، Google Gemini، OpenRouter، DeepSeek، Groq، Mistral، AvalAI، GapGPT، Metis AI، مدل محلی (Ollama یا LM Studio) یا هر سرویس سازگار با OpenAI؛ در وردپرس ۷ به بالا می‌توانید از ارائه‌دهندهٔ متصل در «تنظیمات → اتصال‌ها» هم استفاده کنید.
+* پرامپت سیستم، موضوع سایت، معرفی کسب‌وکار، مخاطب، لحن برند، زبان، قواعد نگارش، طول مقاله، لینک‌های داخلی و FAQ را خودتان تعیین می‌کنید و پیش از نوشتن، اتصال را آزمایش می‌کنید.
+
+**محتوا و سئو**
+
+* هماهنگ با Yoast SEO، Rank Math و All in One SEO؛ بدون این افزونه‌ها هم توضیح متا و اسکیمای FAQ مقاله‌های خودش را چاپ می‌کند.
+* کنسول می‌تواند محتوای منتشرشده را بخواند و مقاله را از طریق مسیرهای REST امضاشده به سایت بفرستد؛ به‌صورت پیش‌فرض فقط پیش‌نویس، مگر اینکه انتشار مستقیم را مجاز کنید.
+* ویرایش نوشته‌های موجود (اختیاری، پیش‌فرض خاموش): نوشتهٔ منتشرشده را در کنسول باز کنید، دستی یا با هوش مصنوعی ویرایش کنید و تغییرات را برگردانید. متن مقاله‌ها و نوشته‌های بازشده به‌طور موقت روی سرور کنسول ذخیره می‌شود تا بتوانید ویرایششان کنید؛ نسخهٔ کنسولیِ نوشته‌های موجود ۳۰ روز پس از آخرین تغییر خودکار پاک می‌شود. وضعیت و نویسندهٔ نوشته عوض نمی‌شود و وردپرس رونوشت قبلی را نگه می‌دارد. برگه‌ها و محصولات فقط خوانده می‌شوند (برای لینک داخلی و تصویر) و هرگز تغییر نمی‌کنند.
+
+**حریم خصوصی، نصب و سازگاری**
+
+* آدرس IP خام و رشتهٔ خام User-Agent ذخیره نمی‌شود؛ شناسهٔ بازدیدکننده هش روزانه است و شناسهٔ نشست پنجرهٔ ۳۰ دقیقه‌ای دارد.
+* نصب: از «افزونه‌ها → افزودن» یا با بارگذاری فایل ZIP، فعال‌سازی و شروع آمار. اتصال کنسول و نویسندهٔ هوش مصنوعی اختیاری است.
+* اگر از کش کامل صفحه استفاده می‌کنید، بعد از فعال‌سازی یک‌بار کش را پاک کنید.
+* سازگار با وردپرس ۶٫۲ به بالا (تست‌شده تا ۷٫۱) و PHP ۷٫۴ به بالا. رابط مدیریت انگلیسی است و ترجمهٔ فارسی همراه افزونه، وقتی زبان پیشخوان فارسی باشد، خودکار نمایش داده می‌شود.
+* همهٔ امکانات این افزونه رایگان است و هیچ قابلیتی پشت نسخهٔ پولی قفل نشده است.
 
 == External services ==
 
@@ -84,7 +116,9 @@ Statwrite works fully without any external service. It contacts a remote service
 * Used only after you save a site key in **Settings** or the **AI Writer**.
 * Console reports: the dashboard requests the latest speed, security and uptime results for your site (sends the site key).
 * Console storage mode: every five minutes, or when you press "Send queue now", queued analytics events are sent: site URL and host, WordPress version, plugin version, timezone, page paths and titles, referrer host, channel, device, browser, operating system, country code, hashed visitor and session identifiers, visit grade, timestamps, engagement time, scroll depth, event counts, and the visitor IP address (used for country and datacenter classification, not stored).
-* AI Writer (console mode): when you save a site key, Statwrite also generates a private content key on your site and registers it with the console over HTTPS; the console never sends keys back. With it, the console can call this site's signed REST routes (`/wp-json/wphub-content/v1/`) to read published posts, pages, products (WooCommerce), categories, tags and metadata of images that belong to published content, and to create drafts (or published posts, only if you allow it). Article topics and options you enter are sent to the console when you press "Write with the console".
+* AI Writer (console mode): when you save a site key, Statwrite also generates a private content key on your site and registers it with the console over HTTPS; the console never sends keys back. With it, the console can call this site's signed REST routes (`/wp-json/wphub-content/v1/`) to read published posts, pages, products (WooCommerce), categories, tags and metadata of images that belong to published content, and to create drafts (or published posts, only if you allow it). Products are only read, as internal link targets and image sources; they are never changed. Article topics and options you enter are sent to the console when you press "Write with the console".
+* Editing existing posts (off by default; turn on **Allow the console to edit existing posts** under **AI Writer → Publishing permissions**): the console can read the full content, excerpt, categories, tags, featured image and SEO fields of a published post you choose to open, and write your edited version back to that same post. The post keeps its status and author, WordPress stores a revision, and the update is refused if the post was changed in WordPress after it was opened. Pages, products and page-builder layouts are never changed.
+* Temporary storage on the console: generated articles and the posts you open for editing are stored on the console server so you can edit them by hand or with AI before sending them to your site. Copies of existing posts are deleted automatically 30 days after their last change; you can delete any article in the console at any time. When you use AI editing, the article text and your instruction are sent by the console to its AI provider.
 * Outage fallback: if the console does not answer at all for 6 hours while Console storage is active, Statwrite switches back to on-site storage automatically, counts the queued visits locally and shows a notice; you choose when to return to the console.
 * Terms of Use: https://wp-hub.org/terms
 * Privacy Policy: https://wp-hub.org/privacy
@@ -136,7 +170,7 @@ Analytics are never lost. If the console gives no answer for 6 hours (for exampl
 
 = Can the console publish to my site without asking? =
 
-No. By default it can only create drafts or pending posts. Direct publishing must be turned on under **AI Writer → Publishing permissions**, and you can disconnect at any time.
+No. By default it can only create drafts or pending posts. Direct publishing must be turned on under **AI Writer → Publishing permissions**, and you can disconnect at any time. Editing existing posts is a separate option there and is off by default.
 
 = Does it slow down my site? =
 
@@ -185,6 +219,12 @@ The admin interface uses the Vazirmatn font, licensed under the SIL Open Font Li
 
 == Changelog ==
 
+= 0.5.1 =
+* New, off by default: allow the console to edit existing posts. Open a published post in the console, edit it by hand or with AI, and send the changes back to the same post.
+* Existing posts keep their status and author, WordPress keeps a revision, and an update is refused if the post changed in WordPress after it was opened.
+* Posts built with Elementor, Divi or Beaver Builder, and posts with embeds or scripts that WordPress would strip on save, are never edited.
+* Pages and WooCommerce products remain read-only (internal links and images).
+
 = 0.5.0 =
 * Renamed to Statwrite (slug: statwrite).
 * New AI Writer with two modes: the WP-Hub console (no API key, console quota) or your own AI provider (OpenAI-compatible presets, self-hosted models, or the WordPress 7 AI Client), with connection testing, model list, system prompt and detailed site profile.
@@ -231,6 +271,9 @@ The admin interface uses the Vazirmatn font, licensed under the SIL Open Font Li
 * English admin interface with a Persian translation that follows the site or user locale.
 
 == Upgrade Notice ==
+
+= 0.5.1 =
+Adds optional editing of existing posts from the WP-Hub console (off by default).
 
 = 0.5.0 =
 Adds the AI Writer (WP-Hub console or your own AI provider), simplifies settings, and removes the source credit.

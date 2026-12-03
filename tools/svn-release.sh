@@ -13,6 +13,9 @@ WC="${WC:-$HOME/statwrite-svn}"
 VER="$(grep -m1 '^Stable tag:' "$ROOT/statwrite/readme.txt" | awk '{print $3}')"
 HEADER_VER="$(grep -m1 'Version:' "$ROOT/statwrite/statwrite.php" | awk '{print $NF}')"
 
+if ! command -v svn >/dev/null && [ -x "$HOME/.local/opt/svn/usr/bin/svn" ]; then
+	export PATH="$HOME/.local/opt/svn/usr/bin:$PATH"
+fi
 command -v svn >/dev/null || { echo "Subversion is not installed. Run: sudo apt install subversion"; exit 1; }
 command -v rsync >/dev/null || { echo "rsync is not installed. Run: sudo apt install rsync"; exit 1; }
 [ -n "$VER" ] || { echo "No Stable tag in readme.txt"; exit 1; }
@@ -29,7 +32,7 @@ fi
 cd "$WC"
 mkdir -p trunk tags assets
 
-if [ -d "tags/$VER/.svn" ] || svn info "tags/$VER" >/dev/null 2>&1; then
+if svn info --non-interactive "$REPO/tags/$VER" >/dev/null 2>&1; then
 	echo "tags/$VER already exists in SVN. Raise the version (plugin header + Stable tag) before releasing again."
 	exit 1
 fi
