@@ -5,6 +5,17 @@ defined( 'ABSPATH' ) || exit;
 
 final class WPHS_Reports {
 
+	/** Last day of the reports, when they end before today (local history viewed in cloud mode). */
+	private static $anchor = '';
+
+	public static function set_anchor( $day ) {
+		self::$anchor = preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $day ) ? (string) $day : '';
+	}
+
+	public static function today() {
+		return '' !== self::$anchor ? self::$anchor : current_time( 'Y-m-d' );
+	}
+
 	public static function requested_range() {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only report parameter.
 		$range = isset( $_GET['range'] ) ? absint( $_GET['range'] ) : 7;
@@ -90,7 +101,7 @@ final class WPHS_Reports {
 	}
 
 	public static function start_date( $days ) {
-		$today = current_time( 'Y-m-d' );
+		$today = self::today();
 
 		return wp_date( 'Y-m-d', strtotime( $today . ' -' . max( 0, $days - 1 ) . ' days' ) );
 	}
@@ -98,7 +109,7 @@ final class WPHS_Reports {
 	public static function detail_cutoff() {
 		$days = max( 7, (int) WPHS_Settings::value( 'retention_detail_days' ) );
 
-		return wp_date( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' -' . $days . ' days' ) );
+		return wp_date( 'Y-m-d', strtotime( self::today() . ' -' . $days . ' days' ) );
 	}
 
 	public static function detail_from( $start ) {
@@ -111,7 +122,7 @@ final class WPHS_Reports {
 		$days   = max( 1, (int) $days );
 		$mode   = null === $mode ? self::requested_mode() : self::valid_mode( $mode );
 		$start  = self::start_date( $days );
-		$today  = current_time( 'Y-m-d' );
+		$today  = self::today();
 		$detail = self::detail_from( $start );
 
 		$totals = self::totals( $start, $today, $detail, $mode );

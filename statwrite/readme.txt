@@ -4,7 +4,7 @@ Tags: analytics, ai writer, seo, privacy, cookieless
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.5.1
+Stable tag: 0.5.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -119,6 +119,7 @@ Statwrite works fully without any external service. It contacts a remote service
 * AI Writer (console mode): when you save a site key, Statwrite also generates a private content key on your site and registers it with the console over HTTPS; the console never sends keys back. With it, the console can call this site's signed REST routes (`/wp-json/wphub-content/v1/`) to read published posts, pages, products (WooCommerce), categories, tags and metadata of images that belong to published content, and to create drafts (or published posts, only if you allow it). Products are only read, as internal link targets and image sources; they are never changed. Article topics and options you enter are sent to the console when you press "Write with the console".
 * Editing existing posts (off by default; turn on **Allow the console to edit existing posts** under **AI Writer → Publishing permissions**): the console can read the full content, excerpt, categories, tags, featured image and SEO fields of a published post you choose to open, and write your edited version back to that same post. The post keeps its status and author, WordPress stores a revision, and the update is refused if the post was changed in WordPress after it was opened. Pages, products and page-builder layouts are never changed.
 * Temporary storage on the console: generated articles and the posts you open for editing are stored on the console server so you can edit them by hand or with AI before sending them to your site. Copies of existing posts are deleted automatically 30 days after their last change; you can delete any article in the console at any time. When you use AI editing, the article text and your instruction are sent by the console to its AI provider.
+* Earlier reports (only if you choose "Send them to the console too" when switching to Console storage, or press "Send to the console" on the dashboard later): the daily summaries already stored on your site are uploaded once, in small signed batches — per day and visit grade: pageviews, visitors, sessions, bounces and engagement time, plus the top page paths and titles, channels, referrer hosts, devices, browsers and country codes. No visitor identifiers or IP addresses are included. If you choose to keep them on your site, nothing earlier is sent.
 * Outage fallback: if the console does not answer at all for 6 hours while Console storage is active, Statwrite switches back to on-site storage automatically, counts the queued visits locally and shows a notice; you choose when to return to the console.
 * Terms of Use: https://wp-hub.org/terms
 * Privacy Policy: https://wp-hub.org/privacy
@@ -219,6 +220,12 @@ The admin interface uses the Vazirmatn font, licensed under the SIL Open Font Li
 
 == Changelog ==
 
+= 0.5.2 =
+* Switching analytics to the WP-Hub console no longer hides your earlier reports. If the site already has reports, Statwrite asks whether to send them to the console too or keep them on this site only; nothing is preselected and nothing is deleted.
+* Earlier reports are sent as daily summaries in the background, with progress on the dashboard; a busy or unreachable console is retried automatically.
+* New "Reports stored on this site" card on the console dashboard: view the earlier reports (read-only, ending on the last stored day), send them later, or delete them, with a clear warning when they were never sent.
+* Settings: the two storage options stack on narrow screens, and disabled buttons look disabled.
+
 = 0.5.1 =
 * New, off by default: allow the console to edit existing posts. Open a published post in the console, edit it by hand or with AI, and send the changes back to the same post.
 * Existing posts keep their status and author, WordPress keeps a revision, and an update is refused if the post changed in WordPress after it was opened.
@@ -271,6 +278,9 @@ The admin interface uses the Vazirmatn font, licensed under the SIL Open Font Li
 * English admin interface with a Persian translation that follows the site or user locale.
 
 == Upgrade Notice ==
+
+= 0.5.2 =
+When you move analytics to the WP-Hub console, you choose whether earlier reports are sent too or stay on your site.
 
 = 0.5.1 =
 Adds optional editing of existing posts from the WP-Hub console (off by default).

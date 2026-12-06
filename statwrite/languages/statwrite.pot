@@ -2042,3 +2042,149 @@ msgstr ""
 #: includes/class-content-api.php
 msgid "The post changed in WordPress after it was opened in the console."
 msgstr ""
+
+#. translators: 1: number of days, 2: first day, 3: last day.
+#: admin/views/settings.php
+msgid "This site already has %1$s day of reports (%2$s to %3$s). What should happen to them?"
+msgid_plural "This site already has %1$s days of reports (%2$s to %3$s). What should happen to them?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/settings.php
+msgid "Send them to the console too"
+msgstr ""
+
+#: admin/views/settings.php
+msgid "Daily summaries (pageviews, visitors, top pages, sources, devices, countries) are uploaded in the background, so the console shows your full history. The copy here is kept until you delete it."
+msgstr ""
+
+#: admin/views/settings.php
+msgid "Keep them on this site only"
+msgstr ""
+
+#: admin/views/settings.php
+msgid "Nothing earlier is sent. The console starts from today, and you can still open the old reports from the dashboard or send them later."
+msgstr ""
+
+#: admin/views/settings.php
+msgid "Reports stored on this site"
+msgstr ""
+
+#: admin/views/cloud.php
+msgid "Delete the reports stored on this site? A copy is already in the console. This cannot be undone."
+msgstr ""
+
+#: admin/views/cloud.php
+msgid "Delete the reports stored on this site? They have not been sent to the console, so they will be lost for good. This cannot be undone."
+msgstr ""
+
+#: admin/views/cloud.php
+msgid "Also in the console"
+msgstr ""
+
+#: admin/views/cloud.php
+msgid "Sending"
+msgstr ""
+
+#: admin/views/cloud.php
+msgid "Not sent"
+msgstr ""
+
+#: admin/views/cloud.php
+msgid "Only on this site"
+msgstr ""
+
+#. translators: 1: number of days, 2: first day, 3: last day.
+#: admin/views/cloud.php
+msgid "%1$s day of reports, %2$s to %3$s, recorded before analytics moved to the console."
+msgid_plural "%1$s days of reports, %2$s to %3$s, recorded before analytics moved to the console."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/cloud.php
+msgid "Waiting for the site key: sending starts as soon as you add it in Settings."
+msgstr ""
+
+#. translators: 1: days sent, 2: days in total.
+#: admin/views/cloud.php
+msgid "Sending to the console in the background: %1$s of %2$s days done. You can leave this page."
+msgstr ""
+
+#: admin/views/cloud.php
+msgid "The console did not answer the last attempt; it is retried automatically."
+msgstr ""
+
+#. translators: %s: date and time.
+#: admin/views/cloud.php
+msgid "Sent to the console on %s, so the console shows your full history. The copy here is no longer needed; delete it whenever you like."
+msgstr ""
+
+#: admin/views/cloud.php
+msgid "They are kept here and are not in the console, so console reports start from the day you switched. Send them to see your full history in one place."
+msgstr ""
+
+#: admin/views/cloud.php
+msgid "View these reports"
+msgstr ""
+
+#: admin/views/cloud.php
+msgid "Try sending again"
+msgstr ""
+
+#: admin/views/cloud.php
+msgid "Send to the console"
+msgstr ""
+
+#: admin/views/cloud.php
+msgid "Delete from this site"
+msgstr ""
+
+#: admin/views/dashboard.php
+msgid "Last day"
+msgstr ""
+
+#: admin/views/dashboard.php
+msgid "Reports stored on this site — read only"
+msgstr ""
+
+#. translators: 1: first day, 2: last day.
+#: admin/views/dashboard.php
+msgid "You are looking at reports stored on this site from %1$s to %2$s, before analytics moved to the WP-Hub console. New visits are counted in the console."
+msgstr ""
+
+#: admin/views/dashboard.php
+msgid "Back to the console dashboard"
+msgstr ""
+
+#: includes/class-admin.php
+msgid "Analytics now go to the console. Your earlier reports will be sent as soon as you add the site key; until then they stay on this site."
+msgstr ""
+
+#: includes/class-admin.php
+msgid "Analytics now go to the console. Your earlier reports are being sent to the console in the background; the copy on this site is kept."
+msgstr ""
+
+#: includes/class-admin.php
+msgid "Analytics now go to the console. Your earlier reports stay on this site and are not sent; you can still view them from the dashboard."
+msgstr ""
+
+#: includes/class-admin.php
+msgid "The reports stored on this site were deleted."
+msgstr ""
+
+#: includes/class-admin.php
+msgid "Add the site key in Settings first, then send the reports."
+msgstr ""
+
+#: includes/class-admin.php
+msgid "Sending the reports stored on this site to the console. This continues in the background; you can leave this page."
+msgstr ""
+
+#: includes/class-admin.php
+msgid "The console does not accept earlier reports yet. They stay on this site; try again later."
+msgstr ""
+
+#. translators: %s: error message from the console.
+#: includes/class-admin.php
+msgid "Sending the earlier reports stopped: %s"
+msgstr ""

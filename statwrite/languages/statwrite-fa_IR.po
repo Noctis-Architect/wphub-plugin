@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Statwrite 0.5.1\n"
+"Project-Id-Version: Statwrite 0.5.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/statwrite\n"
 "POT-Creation-Date: 2026-11-24T08:51:55+00:00\n"
 "PO-Revision-Date: 2026-11-07 23:14+0330\n"
@@ -2159,3 +2159,149 @@ msgstr "این نوشته از کنسول قابل ویرایش نیست."
 #: includes/class-content-api.php
 msgid "The post changed in WordPress after it was opened in the console."
 msgstr "نوشته بعد از باز شدن در کنسول، در وردپرس تغییر کرده است."
+
+#. translators: 1: number of days, 2: first day, 3: last day.
+#: admin/views/settings.php
+msgid "This site already has %1$s day of reports (%2$s to %3$s). What should happen to them?"
+msgid_plural "This site already has %1$s days of reports (%2$s to %3$s). What should happen to them?"
+msgstr[0] "این سایت از قبل %1$s روز گزارش آمار دارد (%2$s تا %3$s). با آن‌ها چه کنیم؟"
+msgstr[1] "این سایت از قبل %1$s روز گزارش آمار دارد (%2$s تا %3$s). با آن‌ها چه کنیم؟"
+
+#: admin/views/settings.php
+msgid "Send them to the console too"
+msgstr "آن‌ها را هم به کنسول بفرست"
+
+#: admin/views/settings.php
+msgid "Daily summaries (pageviews, visitors, top pages, sources, devices, countries) are uploaded in the background, so the console shows your full history. The copy here is kept until you delete it."
+msgstr "خلاصهٔ روزانه (بازدید، بازدیدکننده، صفحه‌های پربازدید، منابع، دستگاه‌ها و کشورها) در پس‌زمینه ارسال می‌شود تا کنسول کل سابقهٔ سایت را نشان دهد. نسخهٔ این‌جا تا وقتی خودتان پاکش نکنید می‌ماند."
+
+#: admin/views/settings.php
+msgid "Keep them on this site only"
+msgstr "فقط روی همین سایت بمانند"
+
+#: admin/views/settings.php
+msgid "Nothing earlier is sent. The console starts from today, and you can still open the old reports from the dashboard or send them later."
+msgstr "هیچ دادهٔ قبلی ارسال نمی‌شود و کنسول از امروز شروع می‌کند. گزارش‌های قبلی را همچنان از پیشخوان می‌بینید و هر وقت خواستید می‌توانید بعداً بفرستید."
+
+#: admin/views/settings.php
+msgid "Reports stored on this site"
+msgstr "گزارش‌های ذخیره‌شده روی این سایت"
+
+#: admin/views/cloud.php
+msgid "Delete the reports stored on this site? A copy is already in the console. This cannot be undone."
+msgstr "گزارش‌های ذخیره‌شده روی این سایت پاک شوند؟ یک نسخه از آن‌ها در کنسول هست. این کار برگشت‌پذیر نیست."
+
+#: admin/views/cloud.php
+msgid "Delete the reports stored on this site? They have not been sent to the console, so they will be lost for good. This cannot be undone."
+msgstr "گزارش‌های ذخیره‌شده روی این سایت پاک شوند؟ این گزارش‌ها به کنسول ارسال نشده‌اند و برای همیشه از بین می‌روند. این کار برگشت‌پذیر نیست."
+
+#: admin/views/cloud.php
+msgid "Also in the console"
+msgstr "در کنسول هم هست"
+
+#: admin/views/cloud.php
+msgid "Sending"
+msgstr "در حال ارسال"
+
+#: admin/views/cloud.php
+msgid "Not sent"
+msgstr "ارسال نشد"
+
+#: admin/views/cloud.php
+msgid "Only on this site"
+msgstr "فقط روی این سایت"
+
+#. translators: 1: number of days, 2: first day, 3: last day.
+#: admin/views/cloud.php
+msgid "%1$s day of reports, %2$s to %3$s, recorded before analytics moved to the console."
+msgid_plural "%1$s days of reports, %2$s to %3$s, recorded before analytics moved to the console."
+msgstr[0] "%1$s روز گزارش، از %2$s تا %3$s، که پیش از انتقال آمار به کنسول ثبت شده است."
+msgstr[1] "%1$s روز گزارش، از %2$s تا %3$s، که پیش از انتقال آمار به کنسول ثبت شده است."
+
+#: admin/views/cloud.php
+msgid "Waiting for the site key: sending starts as soon as you add it in Settings."
+msgstr "در انتظار کلید سایت: به محض اینکه کلید را در تنظیمات وارد کنید، ارسال شروع می‌شود."
+
+#. translators: 1: days sent, 2: days in total.
+#: admin/views/cloud.php
+msgid "Sending to the console in the background: %1$s of %2$s days done. You can leave this page."
+msgstr "در حال ارسال به کنسول در پس‌زمینه: %1$s روز از %2$s روز انجام شد. می‌توانید این صفحه را ببندید."
+
+#: admin/views/cloud.php
+msgid "The console did not answer the last attempt; it is retried automatically."
+msgstr "کنسول به آخرین تلاش پاسخ نداد؛ دوباره خودکار تلاش می‌شود."
+
+#. translators: %s: date and time.
+#: admin/views/cloud.php
+msgid "Sent to the console on %s, so the console shows your full history. The copy here is no longer needed; delete it whenever you like."
+msgstr "در %s به کنسول ارسال شد و کنسول کل سابقه را نشان می‌دهد. نسخهٔ این‌جا دیگر لازم نیست؛ هر وقت خواستید پاکش کنید."
+
+#: admin/views/cloud.php
+msgid "They are kept here and are not in the console, so console reports start from the day you switched. Send them to see your full history in one place."
+msgstr "این گزارش‌ها این‌جا نگه داشته شده‌اند و در کنسول نیستند؛ برای همین گزارش‌های کنسول از روز تغییر حالت شروع می‌شوند. با ارسالشان کل سابقه را یک‌جا می‌بینید."
+
+#: admin/views/cloud.php
+msgid "View these reports"
+msgstr "دیدن این گزارش‌ها"
+
+#: admin/views/cloud.php
+msgid "Try sending again"
+msgstr "ارسال دوباره"
+
+#: admin/views/cloud.php
+msgid "Send to the console"
+msgstr "ارسال به کنسول"
+
+#: admin/views/cloud.php
+msgid "Delete from this site"
+msgstr "پاک کردن از این سایت"
+
+#: admin/views/dashboard.php
+msgid "Last day"
+msgstr "آخرین روز"
+
+#: admin/views/dashboard.php
+msgid "Reports stored on this site — read only"
+msgstr "گزارش‌های ذخیره‌شده روی این سایت — فقط خواندنی"
+
+#. translators: 1: first day, 2: last day.
+#: admin/views/dashboard.php
+msgid "You are looking at reports stored on this site from %1$s to %2$s, before analytics moved to the WP-Hub console. New visits are counted in the console."
+msgstr "این‌ها گزارش‌های ذخیره‌شده روی این سایت از %1$s تا %2$s هستند، مربوط به پیش از انتقال آمار به کنسول WP-Hub. بازدیدهای جدید در کنسول شمرده می‌شوند."
+
+#: admin/views/dashboard.php
+msgid "Back to the console dashboard"
+msgstr "بازگشت به پیشخوان کنسول"
+
+#: includes/class-admin.php
+msgid "Analytics now go to the console. Your earlier reports will be sent as soon as you add the site key; until then they stay on this site."
+msgstr "از این به بعد آمار به کنسول می‌رود. گزارش‌های قبلی به محض وارد کردن کلید سایت ارسال می‌شوند و تا آن موقع روی همین سایت می‌مانند."
+
+#: includes/class-admin.php
+msgid "Analytics now go to the console. Your earlier reports are being sent to the console in the background; the copy on this site is kept."
+msgstr "از این به بعد آمار به کنسول می‌رود. گزارش‌های قبلی در پس‌زمینه به کنسول ارسال می‌شوند و نسخهٔ این سایت هم حفظ می‌شود."
+
+#: includes/class-admin.php
+msgid "Analytics now go to the console. Your earlier reports stay on this site and are not sent; you can still view them from the dashboard."
+msgstr "از این به بعد آمار به کنسول می‌رود. گزارش‌های قبلی روی همین سایت می‌مانند و ارسال نمی‌شوند؛ همچنان از پیشخوان قابل مشاهده‌اند."
+
+#: includes/class-admin.php
+msgid "The reports stored on this site were deleted."
+msgstr "گزارش‌های ذخیره‌شده روی این سایت پاک شدند."
+
+#: includes/class-admin.php
+msgid "Add the site key in Settings first, then send the reports."
+msgstr "اول کلید سایت را در تنظیمات وارد کنید، بعد گزارش‌ها را بفرستید."
+
+#: includes/class-admin.php
+msgid "Sending the reports stored on this site to the console. This continues in the background; you can leave this page."
+msgstr "گزارش‌های ذخیره‌شده روی این سایت در حال ارسال به کنسول هستند. ارسال در پس‌زمینه ادامه پیدا می‌کند و می‌توانید این صفحه را ببندید."
+
+#: includes/class-admin.php
+msgid "The console does not accept earlier reports yet. They stay on this site; try again later."
+msgstr "کنسول هنوز گزارش‌های قبلی را نمی‌پذیرد. گزارش‌ها روی همین سایت می‌مانند؛ بعداً دوباره امتحان کنید."
+
+#. translators: %s: error message from the console.
+#: includes/class-admin.php
+msgid "Sending the earlier reports stopped: %s"
+msgstr "ارسال گزارش‌های قبلی متوقف شد: %s"

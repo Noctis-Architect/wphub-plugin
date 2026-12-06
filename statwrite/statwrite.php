@@ -3,7 +3,7 @@
  * Plugin Name: Statwrite – Analytics, AI Writer & Console Connector
  * Plugin URI:  https://wp-hub.org
  * Description: Cookie-free visitor analytics and an AI article writer (WP-Hub console or your own AI provider), with optional speed, security and uptime reports from the WP-Hub console.
- * Version:     0.5.1
+ * Version:     0.5.2
  * Author:      Mr Noctis
  * License:     GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WPHS_VERSION', '0.5.1' );
+define( 'WPHS_VERSION', '0.5.2' );
 define( 'WPHS_PRODUCTION_CONSOLE_URL', 'https://console.wp-hub.org' );
 define( 'WPHS_SLUG', 'statwrite' );
 define( 'WPHS_FILE', __FILE__ );
@@ -29,6 +29,7 @@ require_once WPHS_DIR . 'includes/class-bot-filter.php';
 require_once WPHS_DIR . 'includes/class-collector.php';
 require_once WPHS_DIR . 'includes/class-aggregator.php';
 require_once WPHS_DIR . 'includes/class-cloud.php';
+require_once WPHS_DIR . 'includes/class-history.php';
 require_once WPHS_DIR . 'includes/class-reports.php';
 require_once WPHS_DIR . 'includes/class-content-seo.php';
 require_once WPHS_DIR . 'includes/class-content-api.php';
@@ -47,6 +48,7 @@ add_action(
 		WPHS_Collector::init();
 		WPHS_Aggregator::init();
 		WPHS_Cloud::init();
+		WPHS_History::init();
 		WPHS_Content_API::init();
 
 		if ( is_admin() ) {

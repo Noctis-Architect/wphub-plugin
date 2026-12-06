@@ -13,8 +13,10 @@ $mode_label   = $data['mode_label'];
 $mode_hint    = $data['mode_hint'];
 $mode_options = $data['mode_options'];
 $quality      = $data['quality'];
+// Cloud mode, looking at the reports that were stored on this site before the switch.
+$history_view = ! empty( $history_view );
 $ranges       = array(
-	1  => __( 'Today', 'statwrite' ),
+	1  => $history_view ? __( 'Last day', 'statwrite' ) : __( 'Today', 'statwrite' ),
 	/* translators: %s: number of days. */
 	7  => sprintf( _n( '%s day', '%s days', 7, 'statwrite' ), number_format_i18n( 7 ) ),
 	/* translators: %s: number of days. */
@@ -24,24 +26,18 @@ $ranges       = array(
 );
 $next         = wp_next_scheduled( WPHS_Aggregator::EVENT );
 $settings_url = add_query_arg( array( 'page' => 'statwrite-settings' ), admin_url( 'admin.php' ) );
-$refresh_url  = add_query_arg(
-	array(
-		'page'  => 'statwrite',
-		'range' => $range,
-		'mode'  => $mode,
-	),
-	admin_url( 'admin.php' )
-);
-$report_url   = static function ( $days, $report_mode ) {
+$report_url   = static function ( $days, $report_mode ) use ( $history_view ) {
 	return add_query_arg(
 		array(
 			'page'  => 'statwrite',
 			'range' => $days,
 			'mode'  => $report_mode,
+			'view'  => $history_view ? 'local' : false,
 		),
 		admin_url( 'admin.php' )
 	);
 };
+$refresh_url  = $report_url( $range, $mode );
 $quality_groups    = array();
 $has_legacy_quality = false;
 $quality_tone      = $quality['verified_share'] >= 80 ? 'is-good' : ( $quality['verified_share'] >= 50 ? 'is-warn' : 'is-bad' );
@@ -182,17 +178,39 @@ $channel_classes = array(
 			<span class="wphs-logo"><img src="<?php echo esc_url( WPHS_URL . 'assets/logo.png' ); ?>" alt="" width="38" height="38"></span>
 			<div>
 				<h1 class="wphs-title"><?php esc_html_e( 'Statwrite Dashboard', 'statwrite' ); ?> <?php WPHS_Admin::byline(); ?></h1>
-				<p class="wphs-sub"><?php echo $token_set ? esc_html__( 'Site analytics, speed, security, and monitoring', 'statwrite' ) : esc_html__( 'Lightweight pageview and engagement analytics', 'statwrite' ); ?></p>
+				<?php if ( $history_view ) : ?>
+					<p class="wphs-sub"><?php esc_html_e( 'Reports stored on this site — read only', 'statwrite' ); ?></p>
+				<?php else : ?>
+					<p class="wphs-sub"><?php echo $token_set ? esc_html__( 'Site analytics, speed, security, and monitoring', 'statwrite' ) : esc_html__( 'Lightweight pageview and engagement analytics', 'statwrite' ); ?></p>
+				<?php endif; ?>
 			</div>
 		</div>
 		<div class="wphs-hero-side">
-			<span class="wphs-live<?php echo esc_attr( $next ? ' is-on' : '' ); ?>"><i></i><?php echo $next ? esc_html__( 'Automatic processing active', 'statwrite' ) : esc_html__( 'Automatic processing disabled', 'statwrite' ); ?></span>
+			<?php if ( ! $history_view ) : ?>
+				<span class="wphs-live<?php echo esc_attr( $next ? ' is-on' : '' ); ?>"><i></i><?php echo $next ? esc_html__( 'Automatic processing active', 'statwrite' ) : esc_html__( 'Automatic processing disabled', 'statwrite' ); ?></span>
+			<?php endif; ?>
 			<a class="wphs-btn is-ghost" href="<?php echo esc_url( admin_url( 'admin.php?page=statwrite-writer' ) ); ?>"><?php esc_html_e( 'AI Writer', 'statwrite' ); ?></a>
 			<a class="wphs-btn is-ghost" href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Settings', 'statwrite' ); ?></a>
 		</div>
 	</header>
 
-	<?php if ( $token_set ) : ?>
+	<?php if ( $history_view ) : ?>
+		<div class="wphs-notice is-info wphs-history-banner">
+			<span>
+			<?php
+			echo esc_html(
+				sprintf(
+					/* translators: 1: first day, 2: last day. */
+					__( 'You are looking at reports stored on this site from %1$s to %2$s, before analytics moved to the WP-Hub console. New visits are counted in the console.', 'statwrite' ),
+					WPHS_Reports::day_label( $history['first'] ),
+					WPHS_Reports::day_label( $history['last'] )
+				)
+			);
+			?>
+			</span>
+			<a href="<?php echo esc_url( admin_url( 'admin.php?page=statwrite#wphs-local-history' ) ); ?>"><?php esc_html_e( 'Back to the console dashboard', 'statwrite' ); ?></a>
+		</div>
+	<?php elseif ( $token_set ) : ?>
 		<?php require WPHS_DIR . 'admin/views/site-status.php'; ?>
 	<?php endif; ?>
 
@@ -228,8 +246,10 @@ $channel_classes = array(
 			</nav>
 			<div class="wphs-toolbar-meta">
 				<?php echo esc_html( WPHS_Reports::day_label( $data['start'] ) ); ?> <?php esc_html_e( 'to', 'statwrite' ); ?> <?php echo esc_html( WPHS_Reports::day_label( $data['today'] ) ); ?>
-				—
-				<?php esc_html_e( 'Last processed:', 'statwrite' ); ?> <?php echo esc_html( $last_run_text ); ?>
+				<?php if ( ! $history_view ) : ?>
+					—
+					<?php esc_html_e( 'Last processed:', 'statwrite' ); ?> <?php echo esc_html( $last_run_text ); ?>
+				<?php endif; ?>
 			</div>
 		</div>
 
@@ -555,27 +575,29 @@ $channel_classes = array(
 		</div>
 	<?php endif; ?>
 
-	<?php if ( $data['spool_size'] > 0 ) : ?>
-		<div class="wphs-notice">
+	<?php if ( ! $history_view ) : ?>
+		<?php if ( $data['spool_size'] > 0 ) : ?>
+			<div class="wphs-notice">
+				<?php
+				/* translators: %s: amount of queued data, for example "1 KB". */
+				echo esc_html( sprintf( __( '%s of data is queued for processing.', 'statwrite' ), size_format( $data['spool_size'], 1 ) ) );
+				?>
+				<a href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Process queue manually', 'statwrite' ); ?></a>
+			</div>
+		<?php endif; ?>
+
+		<?php if ( ! $next ) : ?>
+			<div class="wphs-notice">
 			<?php
-			/* translators: %s: amount of queued data, for example "1 KB". */
-			echo esc_html( sprintf( __( '%s of data is queued for processing.', 'statwrite' ), size_format( $data['spool_size'], 1 ) ) );
+			/* translators: %s: cron event name. */
+			echo esc_html( sprintf( __( 'Scheduled processing is not active. Process the queue manually from the settings page or set a server cron for %s.', 'statwrite' ), 'wphs_aggregate' ) );
 			?>
-			<a href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Process queue manually', 'statwrite' ); ?></a>
+			</div>
+		<?php endif; ?>
+
+		<div class="wphs-footer">
+			<span><?php esc_html_e( 'Last processed:', 'statwrite' ); ?> <?php echo esc_html( $last_run_text ); ?></span>
+			<a href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Settings and data retention', 'statwrite' ); ?></a>
 		</div>
 	<?php endif; ?>
-
-	<?php if ( ! $next ) : ?>
-		<div class="wphs-notice">
-		<?php
-		/* translators: %s: cron event name. */
-		echo esc_html( sprintf( __( 'Scheduled processing is not active. Process the queue manually from the settings page or set a server cron for %s.', 'statwrite' ), 'wphs_aggregate' ) );
-		?>
-		</div>
-	<?php endif; ?>
-
-	<div class="wphs-footer">
-		<span><?php esc_html_e( 'Last processed:', 'statwrite' ); ?> <?php echo esc_html( $last_run_text ); ?></span>
-		<a href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Settings and data retention', 'statwrite' ); ?></a>
-	</div>
 </div>

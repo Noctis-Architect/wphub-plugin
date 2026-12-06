@@ -16,6 +16,7 @@ $dir_ok       = is_dir( WPHS_Spool::dir() ) && wp_is_writable( WPHS_Spool::dir()
 // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Local template variable.
 $mode         = WPHS_Settings::mode();
 $cloud        = WPHS_Cloud::status();
+$history      = WPHS_History::summary();
 $cloud_notice = get_transient( 'wphs_cloud_notice' );
 $token        = (string) $settings['console_token'];
 $masked       = '' !== $token ? substr( $token, 0, 9 ) . str_repeat( '•', 12 ) . substr( $token, -4 ) : '';
@@ -125,6 +126,38 @@ $month_label = static function ( $months ) {
 					<span class="wphs-mode-desc"><?php esc_html_e( 'Keeps your database lean: visits wait in a small temporary file and are sent to the console every five minutes. Needs the site key.', 'statwrite' ); ?></span>
 				</label>
 			</div>
+
+			<?php if ( 'local' === $mode && $history['days'] > 0 ) : ?>
+				<fieldset class="wphs-history-choice" data-wphs-history-choice>
+					<legend>
+						<?php
+						echo esc_html(
+							sprintf(
+								/* translators: 1: number of days, 2: first day, 3: last day. */
+								_n( 'This site already has %1$s day of reports (%2$s to %3$s). What should happen to them?', 'This site already has %1$s days of reports (%2$s to %3$s). What should happen to them?', $history['days'], 'statwrite' ),
+								number_format_i18n( $history['days'] ),
+								WPHS_Reports::day_label( $history['first'] ),
+								WPHS_Reports::day_label( $history['last'] )
+							)
+						);
+						?>
+					</legend>
+					<label class="wphs-history-option">
+						<input type="radio" name="local_history" value="send">
+						<span>
+							<strong><?php esc_html_e( 'Send them to the console too', 'statwrite' ); ?></strong>
+							<small><?php esc_html_e( 'Daily summaries (pageviews, visitors, top pages, sources, devices, countries) are uploaded in the background, so the console shows your full history. The copy here is kept until you delete it.', 'statwrite' ); ?></small>
+						</span>
+					</label>
+					<label class="wphs-history-option">
+						<input type="radio" name="local_history" value="keep">
+						<span>
+							<strong><?php esc_html_e( 'Keep them on this site only', 'statwrite' ); ?></strong>
+							<small><?php esc_html_e( 'Nothing earlier is sent. The console starts from today, and you can still open the old reports from the dashboard or send them later.', 'statwrite' ); ?></small>
+						</span>
+					</label>
+				</fieldset>
+			<?php endif; ?>
 		</section>
 
 		<div class="wphs-settings-grid">
@@ -280,12 +313,8 @@ $month_label = static function ( $months ) {
 					<?php wp_nonce_field( 'wphs_cloud_sync' ); ?>
 					<button type="submit" class="wphs-btn is-secondary"><?php esc_html_e( 'Send queue now', 'statwrite' ); ?></button>
 				</form>
-				<?php if ( $cloud['local_rows'] > 0 ) : ?>
-					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" data-wphs-confirm="<?php esc_attr_e( 'Purge local analytics data? This cannot be undone.', 'statwrite' ); ?>">
-						<input type="hidden" name="action" value="wphs_purge_local">
-						<?php wp_nonce_field( 'wphs_purge_local' ); ?>
-						<button type="submit" class="wphs-btn is-danger"><?php esc_html_e( 'Purge old local data', 'statwrite' ); ?></button>
-					</form>
+				<?php if ( $history['days'] > 0 ) : ?>
+					<a class="wphs-btn is-ghost" href="<?php echo esc_url( $dashboard . '#wphs-local-history' ); ?>"><?php esc_html_e( 'Reports stored on this site', 'statwrite' ); ?></a>
 				<?php endif; ?>
 			</div>
 

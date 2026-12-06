@@ -16,6 +16,7 @@
 | GET | `/api/v1/analytics/ping` | `Authorization: Bearer <site_token>` | تست اتصال از تنظیمات پلاگین |
 | GET | `/api/v1/site/overview` | `Authorization: Bearer <site_token>` | داده‌ی داشبورد: سرعت، امنیت، پایش و اختیاری آمار |
 | POST | `/api/v1/analytics/ingest` | `Authorization: Bearer <site_token>` + HMAC | دریافت دسته‌های رویداد آماری از سایت |
+| POST | `/api/v1/analytics/import` | `Authorization: Bearer <site_token>` + HMAC | دریافت سابقهٔ آمار محلی (خلاصهٔ روزانه) هنگام رفتن به کنسول — از ۰.۵.۲ |
 
 پلاگین **بدون توکن** هیچ‌کدام از این‌ها را صدا نمی‌زند؛ داشبورد در این حالت فقط خلاصه‌ی آمار محلی است.
 
@@ -475,6 +476,41 @@ python3 backend/scripts/refresh_datacenter_ranges.py --include-ipv6
 - پاسخ 413 برای حجم زیاد.
 - پاسخ 429 با `Retry-After` (پلاگین ۱۵ دقیقه صبر می‌کند).
 - پاسخ 5xx برای خطای موقت (پلاگین با backoff تصاعدی تلاش می‌کند).
+
+### ۵.۶. Import — سابقهٔ آمار محلی (از ۰.۵.۲)
+
+وقتی سایتی که آمار را «روی همین سایت» نگه می‌داشت به کنسول منتقل می‌شود، پلاگین از مدیر می‌پرسد گزارش‌های قبلی هم ارسال شود یا فقط روی سایت بماند. داده‌ی خام بازدیدها در سایت نگه داشته نمی‌شود، پس سابقه به‌صورت **خلاصهٔ روزانه** ارسال می‌شود.
+
+- مسیر: `POST /api/v1/analytics/import` با همان هدرها و امضای HMAC بخش ۵.۱ (بدنه gzip).
+- هر درخواست حداکثر ۳۱ روز (پلاگین ۱۴ روز می‌فرستد) و هر روز حداکثر ۶۰۰ ردیف.
+
+```json
+{
+  "schema": 1,
+  "import_id": "uuid",
+  "site": "https://example.com/",
+  "plugin_version": "0.5.2",
+  "timezone": "Asia/Tehran",
+  "days": [
+    {
+      "day": "2026-11-03",
+      "totals": [
+        {"grade": "v", "pageviews": 83, "visitors": 33, "sessions": 34, "bounces": 10, "engaged": 2584}
+      ],
+      "rows": [
+        {"grade": "v", "dim": "path", "value": "/shop", "title": "Shop", "pageviews": 17, "visitors": 16},
+        {"grade": "v", "dim": "channel", "value": "search", "pageviews": 40, "visitors": 20}
+      ]
+    }
+  ]
+}
+```
+
+- `dim` یکی از `path`، `channel`، `referrer`، `device`، `browser`، `os`، `country`؛ `grade` یکی از `v u s d t p` یا خالی (داده‌ی قدیمی بدون درجه).
+- ذخیره در جدول `analytics_daily_import` (هم‌شکل `analytics_daily`). هر روز به‌طور کامل جایگزین می‌شود، پس ارسال دوباره امن است.
+- این جدول هرگز از رویدادهای خام بازسازی نمی‌شود؛ هنگام خواندن با rollup و رویدادهای زنده **جمع** می‌شود (روز تغییر حالت هم بخش محلی دارد و هم بخش کنسول). بازه‌هایی که سابقهٔ وارد‌شده دارند از مسیر rollup خوانده می‌شوند.
+- نگهداری طبق پلن: ردیف‌های قدیمی‌تر از بازهٔ پلن پاک می‌شوند.
+- پاسخ موفق: `{"success": true, "accepted": <تعداد روزهای ذخیره‌شده>}`. اگر کنسول این مسیر را نداشته باشد (404)، پلاگین ارسال را متوقف و به مدیر اعلام می‌کند؛ داده روی سایت می‌ماند.
 
 ---
 

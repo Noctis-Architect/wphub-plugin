@@ -5,6 +5,7 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 wp_clear_scheduled_hook( 'wphs_aggregate' );
 wp_clear_scheduled_hook( 'wphs_cloud_sync' );
+wp_clear_scheduled_hook( 'wphs_history_upload' );
 
 $wphs_settings = get_option( 'wphs_settings', array() );
 $wphs_delete   = is_array( $wphs_settings ) && ! empty( $wphs_settings['delete_on_uninstall'] );
@@ -73,6 +74,7 @@ delete_transient( 'wphs_security_check' );
 foreach ( array( 'last_attempt', 'last_success', 'last_error', 'last_count', 'last_http', 'failures', 'next_attempt', 'ping_at', 'ping_ok', 'ping_message', 'down_since', 'fallback' ) as $wphs_suffix ) {
 	delete_option( 'wphs_cloud_' . $wphs_suffix );
 }
+delete_option( 'wphs_history' );
 delete_option( 'wphs_site_overview_last' );
 delete_option( 'wphs_site_overview_at' );
 delete_transient( 'wphs_site_overview' );

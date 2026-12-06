@@ -117,6 +117,7 @@ final class WPHS_Cloud {
 
 	public static function deactivate() {
 		wp_clear_scheduled_hook( self::CRON );
+		wp_clear_scheduled_hook( WPHS_History::HOOK );
 	}
 
 	public static function status() {
@@ -509,6 +510,7 @@ final class WPHS_Cloud {
 
 		delete_option( 'wphs_last_run' );
 		delete_option( 'wphs_last_cleanup' );
+		WPHS_History::forget();
 	}
 
 	private static function send( array $events, $token ) {
@@ -526,13 +528,32 @@ final class WPHS_Cloud {
 			'events'         => array_values( $events ),
 		);
 
+		return self::signed_post( 'api/v1/analytics/ingest', $payload, 12, $token );
+	}
+
+	/**
+	 * POSTs a gzip-compressed JSON body signed with the site key (HMAC over "timestamp.body").
+	 *
+	 * @param string      $path    Path below the console URL.
+	 * @param array       $payload Body.
+	 * @param int         $timeout Seconds.
+	 * @param string|null $token   Site key; the saved one when null.
+	 * @return array{ok:bool,http:int,message:string}
+	 */
+	public static function signed_post( $path, array $payload, $timeout = 12, $token = null ) {
+		$token = null === $token ? self::token() : (string) $token;
+
+		if ( '' === $token ) {
+			return array( 'ok' => false, 'http' => 0, 'message' => 'no_token' );
+		}
+
 		$json = wp_json_encode( $payload );
 
 		if ( ! is_string( $json ) || '' === $json ) {
 			return array( 'ok' => false, 'http' => 0, 'message' => 'payload_encode_failed' );
 		}
 
-		$body      = function_exists( 'gzencode' ) ? gzencode( $json, 6 ) : false;
+		$body       = function_exists( 'gzencode' ) ? gzencode( $json, 6 ) : false;
 		$compressed = is_string( $body ) && '' !== $body;
 
 		if ( ! $compressed ) {
@@ -543,9 +564,9 @@ final class WPHS_Cloud {
 		$signature = hash_hmac( 'sha256', $timestamp . '.' . $body, $token );
 
 		$response = wp_remote_post(
-			self::endpoint( 'api/v1/analytics/ingest' ),
+			self::endpoint( $path ),
 			array(
-				'timeout'     => 12,
+				'timeout'     => max( 3, (int) $timeout ),
 				'redirection' => 0,
 				'sslverify'   => true,
 				'headers'     => array(
@@ -555,7 +576,7 @@ final class WPHS_Cloud {
 					'Content-Encoding' => $compressed ? 'gzip' : 'identity',
 					'X-WPHS-Timestamp' => $timestamp,
 					'X-WPHS-Signature' => 'sha256=' . $signature,
-					'X-WPHS-Site'      => $site_host,
+					'X-WPHS-Site'      => (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST ),
 					'User-Agent'       => 'WP-Hub-Analytics/' . WPHS_VERSION,
 				),
 				'body'        => $body,
@@ -575,7 +596,16 @@ final class WPHS_Cloud {
 			return array( 'ok' => true, 'http' => $code, 'message' => 'ok' );
 		}
 
-		$message = is_array( $data ) && ! empty( $data['message'] ) ? $data['message'] : wp_strip_all_tags( $raw );
+		if ( is_array( $data ) && ! empty( $data['message'] ) && is_string( $data['message'] ) ) {
+			$message = $data['message'];
+		} elseif ( is_array( $data ) && ! empty( $data['detail'] ) && is_string( $data['detail'] ) ) {
+			$message = $data['detail'];
+		} else {
+			$message = wp_strip_all_tags( $raw );
+		}
+
+		/* translators: %d: HTTP status code. */
+		$message = '' !== trim( $message ) ? $message : sprintf( __( 'Unexpected response from the console (HTTP %d).', 'statwrite' ), $code );
 
 		return array( 'ok' => false, 'http' => $code, 'message' => substr( (string) $message, 0, 300 ) );
 	}

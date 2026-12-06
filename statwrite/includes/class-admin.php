@@ -27,6 +27,7 @@ final class WPHS_Admin {
 		add_action( 'admin_post_wphs_disconnect', array( __CLASS__, 'disconnect' ) );
 		add_action( 'admin_post_wphs_cloud_sync', array( __CLASS__, 'cloud_sync' ) );
 		add_action( 'admin_post_wphs_purge_local', array( __CLASS__, 'purge_local' ) );
+		add_action( 'admin_post_wphs_history_send', array( __CLASS__, 'history_send' ) );
 		add_action( 'admin_post_wphs_cloud_restore', array( __CLASS__, 'cloud_restore' ) );
 		add_action( 'admin_post_wphs_cloud_stay_local', array( __CLASS__, 'cloud_stay_local' ) );
 		add_action( 'admin_post_wphs_dismiss_national_net', array( __CLASS__, 'dismiss_national_net' ) );
@@ -210,8 +211,29 @@ final class WPHS_Admin {
 			}
 		}
 
+		$history = WPHS_History::summary();
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only view switch.
+		$history_view = 'cloud' === WPHS_Settings::mode() && isset( $_GET['view'] ) && 'local' === $_GET['view'] && $history['days'] > 0;
+
+		if ( $history_view ) {
+			// Reports kept on this site, read-only, ending on the last day they cover.
+			WPHS_Reports::set_anchor( $history['last'] );
+			$data = WPHS_Reports::dashboard( WPHS_Reports::requested_range() );
+
+			require WPHS_DIR . 'admin/views/dashboard.php';
+
+			return;
+		}
+
 		if ( 'cloud' === WPHS_Settings::mode() ) {
-			$status = WPHS_Cloud::status();
+			$status        = WPHS_Cloud::status();
+			$history_state = WPHS_History::state();
+
+			if ( $history_state && 'done' === $history_state['status'] && $history['last'] > (string) ( $history_state['until'] ?? '' ) ) {
+				// Days were recorded here after the upload (for example during an outage fallback): not all of it is in the console.
+				$history_state['status'] = 'kept';
+			}
 
 			require WPHS_DIR . 'admin/views/cloud.php';
 
@@ -247,6 +269,7 @@ final class WPHS_Admin {
 		check_admin_referer( 'wphs_save_settings' );
 
 		$old_token = WPHS_Settings::value( 'console_token' );
+		$old_mode  = WPHS_Settings::mode();
 
 		// Read only the settings fields, each with the sanitizer for its type; WPHS_Settings::sanitize() then validates the values.
 		$input = array();
@@ -280,6 +303,23 @@ final class WPHS_Admin {
 
 		if ( '' !== $new_token && $new_token !== $old_token && class_exists( 'WPHS_Writer' ) ) {
 			WPHS_Writer::link_console();
+		}
+
+		// Moving to the console never deletes the reports stored here; the owner decides what happens to them.
+		if ( 'local' === $old_mode && 'cloud' === WPHS_Settings::mode() && WPHS_History::has_local_data() ) {
+			$choice = isset( $_POST['local_history'] ) ? sanitize_key( wp_unslash( $_POST['local_history'] ) ) : 'keep';
+
+			if ( 'send' === $choice ) {
+				WPHS_History::start();
+				$message = '' === $new_token
+					? __( 'Analytics now go to the console. Your earlier reports will be sent as soon as you add the site key; until then they stay on this site.', 'statwrite' )
+					: __( 'Analytics now go to the console. Your earlier reports are being sent to the console in the background; the copy on this site is kept.', 'statwrite' );
+			} else {
+				WPHS_History::keep();
+				$message = __( 'Analytics now go to the console. Your earlier reports stay on this site and are not sent; you can still view them from the dashboard.', 'statwrite' );
+			}
+
+			self::cloud_notice( 'success', $message );
 		}
 
 		wp_safe_redirect(
@@ -453,8 +493,42 @@ final class WPHS_Admin {
 		self::guard( 'wphs_purge_local' );
 
 		WPHS_Cloud::purge_local_data();
-		self::cloud_notice( 'success', __( 'Local analytics data was purged.', 'statwrite' ) );
-		self::back();
+		self::cloud_notice( 'success', __( 'The reports stored on this site were deleted.', 'statwrite' ) );
+		self::back_to( 'statwrite' );
+	}
+
+	public static function history_send() {
+		self::guard( 'wphs_history_send' );
+
+		if ( ! WPHS_Cloud::has_token() ) {
+			self::cloud_notice( 'error', __( 'Add the site key in Settings first, then send the reports.', 'statwrite' ) );
+			self::back_to( 'statwrite-settings' );
+		}
+
+		WPHS_History::start();
+		WPHS_History::run();
+
+		$state = WPHS_History::state();
+
+		if ( $state && in_array( $state['status'], array( 'failed', 'unsupported' ), true ) ) {
+			self::cloud_notice( 'error', self::history_error( $state ) );
+		} else {
+			self::cloud_notice( 'success', __( 'Sending the reports stored on this site to the console. This continues in the background; you can leave this page.', 'statwrite' ) );
+		}
+
+		self::back_to( 'statwrite' );
+	}
+
+	/**
+	 * Owner-facing explanation of a stopped history upload.
+	 */
+	public static function history_error( array $state ) {
+		if ( 'unsupported' === $state['status'] ) {
+			return __( 'The console does not accept earlier reports yet. They stay on this site; try again later.', 'statwrite' );
+		}
+
+		/* translators: %s: error message from the console. */
+		return sprintf( __( 'Sending the earlier reports stopped: %s', 'statwrite' ), (string) $state['error'] );
 	}
 
 	private static function guard( $action ) {

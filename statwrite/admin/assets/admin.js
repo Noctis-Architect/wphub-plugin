@@ -113,6 +113,31 @@
 		});
 	});
 
+	/* Moving to the console with reports already stored here: ask what happens to them. */
+	var historyChoice = $('[data-wphs-history-choice]');
+
+	if (historyChoice) {
+		var historyForm = historyChoice.closest('form');
+		var syncHistoryChoice = function () {
+			var cloud = historyForm.querySelector('input[name="storage_mode"][value="cloud"]');
+			var show = !!(cloud && cloud.checked);
+			historyChoice.hidden = !show;
+			$all('input', historyChoice).forEach(function (input) {
+				input.disabled = !show;
+				input.required = show; // The owner has to pick one; nothing is preselected.
+			});
+		};
+		$all('input[name="storage_mode"]', historyForm).forEach(function (input) {
+			input.addEventListener('change', function () {
+				syncHistoryChoice();
+				if (input.value === 'cloud' && input.checked) {
+					historyChoice.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+				}
+			});
+		});
+		syncHistoryChoice();
+	}
+
 	/* ───────── provider presets ───────── */
 
 	var providerSelect = $('[data-wphs-provider]');
